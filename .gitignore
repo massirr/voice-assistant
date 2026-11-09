@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+._*
+.DS_Store
+*.wav
+*.mp3
+*.m4a
+*.gguf
+*.bin
+*.onnx
+*.ppn
+logs/

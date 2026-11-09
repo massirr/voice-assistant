@@ -1,0 +1,48 @@
+[
+  {
+    "type": "function",
+    "destructive": false,
+    "function": {
+      "name": "open_app",
+      "description": "Open an installed application by name.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "Application name, e.g. 'Safari' or 'Notepad'."}
+        },
+        "required": ["name"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "destructive": true,
+    "function": {
+      "name": "download_file",
+      "description": "Download a file from a URL into a folder.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {"type": "string", "description": "http(s) URL of the file."},
+          "dest": {"type": "string", "description": "Destination folder, default Downloads."}
+        },
+        "required": ["url"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "destructive": true,
+    "function": {
+      "name": "run_shell",
+      "description": "Run a shell command (zsh on macOS, PowerShell on Windows) and return its output.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {"type": "string", "description": "The command to run."}
+        },
+        "required": ["command"]
+      }
+    }
+  }
+]
