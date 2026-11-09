@@ -8,7 +8,7 @@ Team project for *Artificial Intelligence* (Thomas More) by Koze (@massirr) and 
 
 - How it fits together and who owns what: [docs/architecture.md](docs/architecture.md)
 - Where we are now: [docs/handover.md](docs/handover.md)
-- Tasks: [project board](https://github.com/users/massirr/projects) · one issue = one branch = one PR
+- Tasks: [project board](https://github.com/users/massirr/projects/5) · one issue = one branch = one PR
 
 ## Run the tests
 ```bash

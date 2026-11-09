@@ -3,7 +3,7 @@
 2026-11-09 · repo set up, no assistant code yet.
 
 ## State
-- Spec flow, CI (pytest), labels and the project board are in place.
+- Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place. Start with #6.
 - `assistant/tools.json` is a **draft** (3 tools). Locking it is the first issue, and both of us work on it.
 
 ## Next steps
