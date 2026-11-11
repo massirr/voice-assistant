@@ -1,0 +1,23 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*github.*",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "if command -v python3 >/dev/null 2>&1; then python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/no_claude_attribution.py\"; else python \"$CLAUDE_PROJECT_DIR/.claude/hooks/no_claude_attribution.py\"; fi",
+            "timeout": 10,
+            "statusMessage": "Checking for Claude attribution..."
+          }
+        ]
+      }
+    ]
+  }
+}
