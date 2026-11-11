@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-11 · roles changed (#18), spec for #6 pushed, no assistant code yet.
+2026-11-11 · roles changed (#18), v1 is macOS-only, spec for #6 pushed, no assistant code yet.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place. Start with #6.
@@ -25,8 +25,8 @@
 
 ## Next steps
 1. Ubald: set up the machine (`docs/setup.md`), approve #19, then build #6 on `feat/6-lock-tool-schema`.
-2. Koze: spec #7 (Ollama client), then #1 confirm, #2 log, #3 Windows executor, one at a time.
+2. Koze: spec #7 (Ollama client), then #1 confirm, #2 log, #9 macOS executor, one at a time.
 3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
 4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains is mostly answered: LoRA on a 7B model is too slow on CPU, so a free GPU (Colab), then the result
-   runs in Ollama on Ubald's machine. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+   machine trains: Ubald's Mac. On Apple Silicon (32 GB) a LoRA run on a 7B model fits locally (MLX); Colab only
+   if that's too slow. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.

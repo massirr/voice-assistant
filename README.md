@@ -1,6 +1,6 @@
 # voice-assistant
 
-A local, voice-driven desktop assistant for macOS and Windows. Say the wake word, give a command
+A local, voice-driven desktop assistant for macOS (Windows is future work). Say the wake word, give a command
 ("open Safari", "download this file"), a local LLM running in Ollama picks the right action, the app
 runs it and answers out loud. Nothing leaves your machine. Destructive actions always ask first.
 

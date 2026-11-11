@@ -2,7 +2,7 @@
 
 Team project (Artificial Intelligence, Thomas More, Elke Boonen) by **Koze (`massirr`)** and **Ubald (`Ubald12`)**.
 A local, voice-driven desktop assistant: wake word → speech-to-text → a **local LLM via Ollama** picks a tool →
-the app runs it on macOS or Windows → the result is spoken back. Exam deliverable: project + paper + oral defense.
+the app runs it on macOS → the result is spoken back. Exam deliverable: project + paper + oral defense.
 **Current state and next steps: `docs/handover.md`** (read it first).
 
 ## HARD RULES
@@ -21,7 +21,7 @@ the app runs it on macOS or Windows → the result is spoken back. Exam delivera
 - **Koze specs, Ubald builds, Koze merges.** Koze writes the spec (skill `spec`) and pushes it on the branch
   `feat/<issue>-<slug>` → Ubald builds, runs and tests on that branch, then `reviewer` agent + `spec-close` and opens
   the PR → Koze reviews and merges. CI green first. Ubald reviews only `contract` PRs and Koze's own doc PRs.
-- macOS-only checks (`area:executor-mac`) are run by Koze on his Mac; they need no model.
+- **v1 is macOS-only**: we both have Macs, nobody can test Windows. Windows (#3, closed) is future work for the paper.
 - **Understand, but don't block on it.** Every spec has an "In plain words" section and every PR says what changed in
   one plain sentence. Either of us may merge work we only half understand yet; we catch up at the sync.
 - Skill `security-check` before every commit.
