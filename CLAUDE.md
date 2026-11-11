@@ -21,7 +21,7 @@ the app runs it on macOS or Windows → the result is spoken back. Exam delivera
 - **Koze specs, Ubald builds, Koze merges.** Koze writes the spec (skill `spec`) and pushes it on the branch
   `feat/<issue>-<slug>` → Ubald builds, runs and tests on that branch, then `reviewer` agent + `spec-close` and opens
   the PR → Koze reviews and merges. CI green first. Ubald reviews only `contract` PRs and Koze's own doc PRs.
-- macOS-only checks (`area:executor-mac`) are run by Koze on his Mac; they need no model.
+- Both of us are on macOS. Nobody has Windows yet, so `area:executor-windows` (#3) has no tester (open question).
 - **Understand, but don't block on it.** Every spec has an "In plain words" section and every PR says what changed in
   one plain sentence. Either of us may merge work we only half understand yet; we catch up at the sync.
 - Skill `security-check` before every commit.

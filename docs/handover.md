@@ -27,6 +27,7 @@
 1. Ubald: set up the machine (`docs/setup.md`), approve #19, then build #6 on `feat/6-lock-tool-schema`.
 2. Koze: spec #7 (Ollama client), then #1 confirm, #2 log, #3 Windows executor, one at a time.
 3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
-4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains is mostly answered: LoRA on a 7B model is too slow on CPU, so a free GPU (Colab), then the result
-   runs in Ollama on Ubald's machine. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+4. Both: who tests the Windows executor (#3)? Nobody has Windows. Find a Windows PC or make v1 macOS-only.
+5. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
+   machine trains: Ubald's Mac. On Apple Silicon (32 GB) a LoRA run on a 7B model fits locally (MLX); Colab only
+   if that's too slow. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
