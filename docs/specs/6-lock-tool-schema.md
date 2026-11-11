@@ -19,6 +19,7 @@ instead of free text.
        work), `download_file` (writes to disk), `run_shell` (runs anything).
 3. [ ] Every tool has a description of one sentence, in plain words, saying when to use it, with an example.
        No two descriptions overlap (e.g. `open_url` = website, `open_app` = installed program, `web_search` = a phrase).
+       macOS only: no Windows wording (no PowerShell, no Notepad); `run_shell` runs `zsh`.
 4. [ ] Every argument is a simple string a 7B model can fill from speech; every tool has at least one `required`
        argument; optional arguments state their default in the description.
 5. [ ] A test fails if a tool is added, removed or renamed without updating the test, or if a destructive flag
@@ -42,6 +43,7 @@ instead of free text.
 ## Notes
 - Decisions (Koze, 2026-11-11): v1 = the 3 draft tools + `open_url`, `web_search`, `close_app`. `run_shell` stays
   in v1, always confirmed: flexible for the demo and a concrete case for the paper's ethics section.
+- Decision (Koze, 2026-11-11): v1 is macOS-only (both on Macs, nobody can test Windows). #3 closed.
 - Tests: `tests/test_contract.py` (n tests)
 
 ## Manual check (Ubald, needs Ollama)
