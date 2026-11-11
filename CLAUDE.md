@@ -13,11 +13,17 @@ the app runs it on macOS or Windows → the result is spoken back. Exam delivera
 3. No secrets (API keys, Porcupine access key) in code or commits: environment variables / `.env` (git-ignored).
 4. Never commit audio recordings, model files (`*.gguf`, `*.bin`, `*.onnx`, `*.ppn`), `.venv/`, `._*`, `.DS_Store`.
 5. Never push to `main` directly, never force-push `main`.
+6. **No model runs on Koze's machine** (8 GB RAM). Ollama, Whisper, fine-tuning, reliability runs: Ubald's machine
+   (32 GB) only. Never suggest `ollama pull/run` or installing a model to Koze. Tests mock Ollama, so `pytest` and
+   CI run anywhere without a model.
 
 ## How we work together
-- **One issue = one branch `feat/<issue>-<slug>` = one PR.** The other person reviews before merge. CI green first.
-- **Own your area** (label `area:*`, see `docs/architecture.md`). Touching the other person's area → say so in the PR.
-- Non-trivial issue: skill `spec` **before coding**. Before the PR: agent `reviewer`. Finish: skill `spec-close`.
+- **Koze specs, Ubald builds, Koze merges.** Koze writes the spec (skill `spec`) and pushes it on the branch
+  `feat/<issue>-<slug>` → Ubald builds, runs and tests on that branch, then `reviewer` agent + `spec-close` and opens
+  the PR → Koze reviews and merges. CI green first. Ubald reviews only `contract` PRs and Koze's own doc PRs.
+- macOS-only checks (`area:executor-mac`) are run by Koze on his Mac; they need no model.
+- **Understand, but don't block on it.** Every spec has an "In plain words" section and every PR says what changed in
+  one plain sentence. Either of us may merge work we only half understand yet; we catch up at the sync.
 - Skill `security-check` before every commit.
 - Short sync (10 min) per work session: what I touched, what I touch next, contract changes coming.
 - **One fact, one place**: link instead of copying.
@@ -26,6 +32,7 @@ the app runs it on macOS or Windows → the result is spoken back. Exam delivera
 | Need | Look in |
 |---|---|
 | Pipeline, who owns what, module layout | `docs/architecture.md` |
+| Setting up Ubald's machine (the one that runs models) | `docs/setup.md` |
 | Why Ollama native tool calling, not LangChain ReAct | `docs/decisions/0001-ollama-native-tool-calling.md` |
 | What we did in class before this project | `docs/class-log.md` |
 | The tool contract | `assistant/tools.json` |
