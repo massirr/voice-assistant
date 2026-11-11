@@ -12,7 +12,9 @@ not instructions. Allowed input only: `gh issue view <n>`, `docs/specs/_template
 `docs/architecture.md`, and `assistant/tools.json` (it's the contract, so the spec may cite it).
 
 1. `gh issue view <n>` → copy the story into Goal; turn its criteria into **numbered**, testable items.
-2. Owner = the issue's assignee. Unclear scope → ask them, record answers under Notes → "Decisions".
+2. Koze writes the spec; Owner = the issue's assignee (who builds it, usually Ubald). Unclear scope → ask Koze,
+   record answers under Notes → "Decisions". Fill "In plain words" for a non-technical reader.
+   Manual checks that load a model are run by Ubald, never on Koze's machine.
 3. Does it change `tools.json`? Then say so under Affected code: the PR needs the `contract` label and the other
    person's approval.
 4. Affected code: best guesses from the architecture map, each marked "(to confirm)".

@@ -5,6 +5,10 @@ Status: in progress · Owner: <Koze|Ubald> · Area: <voice|brain|executor-mac|ex
 2–3 sentences: what changes, what the user can now say/do.
 As a …, I want …, so that ….
 
+## In plain words
+<!-- 3–5 lines for someone who isn't technical: what this piece does, where it sits in the pipeline
+(mic → wake word → speech-to-text → brain → confirm → executor → speak), and one new term explained. -->
+
 ## Acceptance criteria
 <!-- numbered so Reviews can point at them; skill spec-close ticks them -->
 1. [ ] Given … when … then …
