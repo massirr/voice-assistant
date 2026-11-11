@@ -45,9 +45,10 @@ Work is split in three issues: dataset (#14), training and Ollama import (#15), 
 - This is the riskiest part of the project (new tooling, hardware limits). That is why it is time-boxed.
 
 ## Open questions
-- Which machine trains: Mac unified memory? NVIDIA GPU on the Windows machine? This decides tooling and base model.
+- ~~Which machine trains~~ → **Ubald's Mac** (Apple M-series, likely M3, 32 GB unified memory), so tooling is
+  `mlx-lm`. Koze's laptop never trains (rule 6). Cloud notebook only if a run is too slow. (Koze, 2026-11-11)
 - Base model: pick after the hardware answer and after #8 shows which model family we use.
-- Owner: `area:brain` owner (to confirm). Command language(s): English only or Dutch too (decided in #14).
+- ~~Owner~~ → Ubald builds and runs #14–#16, Koze writes the specs and reviews. Command language(s): English only or Dutch too (decided in #14).
 
 ## References
 - mlx-lm LoRA: <https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md> (data format with `tool_calls`, fuse, GGUF limits)

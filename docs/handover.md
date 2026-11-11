@@ -28,5 +28,5 @@
 2. Koze: spec #7 (Ollama client), then #1 confirm, #2 log, #9 macOS executor, one at a time.
 3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
 4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains: Ubald's Mac. On Apple Silicon (32 GB) a LoRA run on a 7B model fits locally (MLX); Colab only
-   if that's too slow. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+   machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
+   English/Dutch. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
