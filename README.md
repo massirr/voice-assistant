@@ -1,6 +1,6 @@
 # voice-assistant
 
-A local, voice-driven desktop assistant for macOS and Windows. Say the wake word, give a command
+A local, voice-driven desktop assistant for macOS (Windows is future work). Say the wake word, give a command
 ("open Safari", "download this file"), a local LLM running in Ollama picks the right action, the app
 runs it and answers out loud. Nothing leaves your machine. Destructive actions always ask first.
 
@@ -18,7 +18,7 @@ pytest
 ```
 
 ## How we work (spec-driven)
-1. Pick an issue assigned to you from the board, move it to **In Progress**.
-2. `git switch -c feat/<issue>-<slug>`
-3. Non-trivial? Write the spec first (`/spec <issue>` in Claude Code) → `docs/specs/<issue>-<slug>.md`.
-4. Build + test. `/reviewer` pass, then `/spec-close` → PR → the other person reviews and merges.
+1. **Koze** creates `feat/<issue>-<slug>`, writes the spec (`/spec <issue>` in Claude Code), pushes the branch.
+2. **Ubald** builds and tests on that branch (he runs the models, see [docs/setup.md](docs/setup.md)).
+3. Ubald runs the `reviewer` agent, then `/spec-close` → PR.
+4. **Koze** reviews and merges.

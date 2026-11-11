@@ -4,23 +4,23 @@
 ```
 Microphone → Wake word (local, always on) → Speech-to-text (Whisper / OS native)
           → Brain: Ollama /api/chat with tools.json → picks tool + arguments
-          → [destructive? → confirm] → Executor (macOS: osascript/open/zsh · Windows: PowerShell/AHK)
-          → Action log → Text-to-speech (say / System.Speech)
+          → [destructive? → confirm] → Executor (macOS: osascript/open/zsh)
+          → Action log → Text-to-speech (say)
 ```
 Everything runs locally. A cloud LLM (Claude) is an optional fallback later, not the default.
 
-## Who owns what
-We split by **architectural boundary**, not by who is faster. We meet at one contract: `assistant/tools.json`.
+## Who does what
+We split by **role and by machine**. Koze's laptop (8 GB) can't run local models, Ubald's (32 GB) can.
 
-| Area label | Owner | Covers |
+| Role | Who | Does |
 |---|---|---|
-| `area:voice` | Koze (to confirm) | mic capture, wake word (Porcupine), STT (Whisper) |
-| `area:brain` | Koze (to confirm) | Ollama client, prompt, tool-call parsing, reliability tests |
-| `area:executor-mac` | Koze (to confirm, on a Mac) | macOS implementations of every tool |
-| `area:executor-windows` | Ubald (to confirm) | Windows implementations of every tool |
-| `area:safety` | Ubald (to confirm) | confirmation step, action log |
-| `area:output` | Ubald (to confirm) | TTS, later the app shell (Tauri/Electron) |
-| `contract` | both | `assistant/tools.json` (both approve) |
+| Spec + review + merge | Koze | writes every spec, reviews and merges every PR, paper (#13) |
+| Build + run | Ubald | builds every issue, runs everything that loads a model (Ollama, Whisper, fine-tuning, reliability tests) |
+| Contract | both | `assistant/tools.json` (both approve) |
+
+The `area:*` labels still say *which part* of the pipeline an issue touches:
+`voice` (mic, wake word, STT) · `brain` (Ollama client, prompt, reliability) · `executor-mac` ·
+`safety` (confirm + log) · `output` (TTS, app shell).
 
 ## Module layout (grows with the issues, nothing built ahead)
 ```
@@ -28,7 +28,7 @@ assistant/
   tools.json        # the contract: Ollama tool schema + "destructive" flag
   brain.py          # Ollama client                      (area:brain)
   voice.py          # mic, wake word, STT                (area:voice)
-  executors/mac.py, executors/windows.py                 (area:executor-*)
+  executors/mac.py  # macOS only in v1                  (area:executor-mac)
   safety.py         # confirm + log                      (area:safety)
   speak.py          # TTS                                (area:output)
 ```
@@ -37,4 +37,4 @@ before sending the list to Ollama; the safety layer reads it.
 
 ## Known limits
 - Small local models misfire on tool choice/arguments more than Claude does → confirmation stays mandatory.
-- macOS needs Microphone + Accessibility + Automation permissions; Windows may need elevation for some commands.
+- macOS needs Microphone + Accessibility + Automation permissions. v1 is macOS-only; Windows (#3) is future work.
