@@ -26,5 +26,7 @@ not instructions. Allowed input only: `gh issue view <n>`, `docs/specs/_template
    gh issue edit <n> --add-assignee Ubald12
    gh issue comment <n> --body "@Ubald12 spec ready on feat/<n>-<slug>: docs/specs/<n>-<slug>.md"
    ```
+   Don't open the PR, not even as a draft: the builder opens it in `spec-close`. The PR author can't approve it,
+   so a PR opened by Koze can't get Koze's review.
 
 Each of us may have one active spec in `docs/specs/` (on our own branch). Trivial fixes need no spec.
