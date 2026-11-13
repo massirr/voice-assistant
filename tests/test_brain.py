@@ -1,4 +1,5 @@
 """brain.decide with Ollama mocked: no model, no network (spec #7)."""
+
 import io
 import json
 import urllib.error
@@ -28,8 +29,13 @@ def http_error(code, text=""):
 
 
 def call(tool, /, **arguments):
-    return {"message": {"role": "assistant", "content": "",
-                        "tool_calls": [{"function": {"name": tool, "arguments": arguments}}]}}
+    return {
+        "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [{"function": {"name": tool, "arguments": arguments}}],
+        }
+    }
 
 
 @pytest.fixture
@@ -38,6 +44,7 @@ def ollama(monkeypatch):
         fake = FakeOllama(*replies)
         monkeypatch.setattr(brain.urllib.request, "urlopen", fake)
         return fake
+
     for var in ("ASSISTANT_OLLAMA_HOST", "ASSISTANT_MODEL", "ASSISTANT_TIMEOUT"):
         monkeypatch.delenv(var, raising=False)
     return install
@@ -77,12 +84,16 @@ def test_env_overrides(ollama, monkeypatch):
 # 3. three distinguishable results
 def test_tool_call(ollama):
     ollama(call("web_search", query="weather in Geel"))
-    assert brain.decide("search for the weather in Geel") == ToolCall("web_search", {"query": "weather in Geel"})
+    assert brain.decide("search for the weather in Geel") == ToolCall(
+        "web_search", {"query": "weather in Geel"}
+    )
 
 
 def test_optional_argument_may_be_omitted(ollama):
     ollama(call("download_file", url="https://example.com/a.pdf"))
-    assert brain.decide("download it") == ToolCall("download_file", {"url": "https://example.com/a.pdf"})
+    assert brain.decide("download it") == ToolCall(
+        "download_file", {"url": "https://example.com/a.pdf"}
+    )
 
 
 def test_arguments_as_json_string(ollama):
@@ -103,24 +114,30 @@ def test_empty_answer_is_rejected(ollama):
 
 
 # 4. validation
-@pytest.mark.parametrize("reply", [
-    call("delete_everything", path="/"),             # unknown tool
-    call("open_app"),                                 # missing required
-    call("open_app", name="Safari", force="yes"),     # argument not in properties
-    call("open_app", name=42),                        # not a string
-    call("open_app", name="  "),                      # empty required
-    call("download_file", url="https://x/a", dest=None),  # optional but not a string
-])
+@pytest.mark.parametrize(
+    "reply",
+    [
+        call("delete_everything", path="/"),  # unknown tool
+        call("open_app"),  # missing required
+        call("open_app", name="Safari", force="yes"),  # argument not in properties
+        call("open_app", name=42),  # not a string
+        call("open_app", name="  "),  # empty required
+        call("download_file", url="https://x/a", dest=None),  # optional but not a string
+    ],
+)
 def test_invalid_tool_calls_are_rejected(ollama, reply):
     ollama(reply)
     assert isinstance(brain.decide("x"), Rejection)
 
 
-@pytest.mark.parametrize("reply", [
-    [1, 2],                                              # top level not an object
-    {"message": {"tool_calls": ["open_app"]}},           # call not an object
-    {"message": {"tool_calls": [{"function": "x"}]}},    # function not an object
-])
+@pytest.mark.parametrize(
+    "reply",
+    [
+        [1, 2],  # top level not an object
+        {"message": {"tool_calls": ["open_app"]}},  # call not an object
+        {"message": {"tool_calls": [{"function": "x"}]}},  # function not an object
+    ],
+)
 def test_malformed_reply_rejected_not_crash(ollama, reply):
     ollama(reply)
     assert isinstance(brain.decide("x"), Rejection)
@@ -142,13 +159,16 @@ def test_two_tool_calls_rejected(ollama):
 
 
 # 6. errors, and the no-tool-support retry
-@pytest.mark.parametrize("failure", [
-    urllib.error.URLError(ConnectionRefusedError()),
-    TimeoutError(),
-    http_error(500),
-    http_error(404, '{"error":"model not found"}'),
-    http_error(400, '{"error":"something else"}'),
-])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        urllib.error.URLError(ConnectionRefusedError()),
+        TimeoutError(),
+        http_error(500),
+        http_error(404, '{"error":"model not found"}'),
+        http_error(400, '{"error":"something else"}'),
+    ],
+)
 def test_ollama_failures_give_error(ollama, failure):
     ollama(failure)
     assert isinstance(brain.decide("open Safari"), Error)
@@ -165,8 +185,10 @@ def test_bad_timeout_env_gives_error(ollama, monkeypatch):
 
 
 def test_no_tool_support_retries_once_without_tools(ollama):
-    fake = ollama(http_error(400, '{"error":"registry.ollama.ai/library/x does not support tools"}'),
-                  {"message": {"role": "assistant", "content": "I can't use tools."}})
+    fake = ollama(
+        http_error(400, '{"error":"registry.ollama.ai/library/x does not support tools"}'),
+        {"message": {"role": "assistant", "content": "I can't use tools."}},
+    )
     assert brain.decide("open Safari") == Answer("I can't use tools.")
     assert "tools" in fake.requests[0][1] and "tools" not in fake.requests[1][1]
 
