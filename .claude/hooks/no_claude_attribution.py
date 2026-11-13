@@ -14,22 +14,25 @@ Scope, on purpose:
 
 Standard library only. Works on macOS, Linux and Windows (Git Bash).
 """
+
 import json
 import re
 import sys
 
 FORBIDDEN = [
-    r"co-authored-by:[^\n]*(claude|anthropic)",   # Co-Authored-By: Claude <noreply@anthropic.com>
+    r"co-authored-by:[^\n]*(claude|anthropic)",  # Co-Authored-By: Claude <noreply@anthropic.com>
     r"generated\s+(with|by)\b[^\n]*(claude|anthropic)",  # Generated with / by Claude Code
-    r"claude[- ]session\s*:",                      # Claude-Session: https://claude.ai/code/...
-    r"https?://claude\.(ai|com)/",                 # claude.ai / claude.com links (incl. session URLs)
+    r"claude[- ]session\s*:",  # Claude-Session: https://claude.ai/code/...
+    r"https?://claude\.(ai|com)/",  # claude.ai / claude.com links (incl. session URLs)
     r"\bclaude\s+code\b",
     r"noreply@anthropic\.com",
 ]
 FORBIDDEN_RE = [re.compile(p, re.IGNORECASE) for p in FORBIDDEN]
 
 # Bash commands that publish text somewhere visible.
-PUBLISHING_BASH = re.compile(r"\bgit\b[^\n|;&]*\bcommit\b|\bgh\s+(pr|issue|api|release)\b", re.IGNORECASE)
+PUBLISHING_BASH = re.compile(
+    r"\bgit\b[^\n|;&]*\bcommit\b|\bgh\s+(pr|issue|api|release)\b", re.IGNORECASE
+)
 # Text fields of GitHub MCP tools. File contents (content / files) are deliberately not scanned.
 TEXT_FIELDS = ("title", "body", "message", "commit_title", "commit_message", "comment")
 

@@ -1,4 +1,5 @@
 """The tool contract (assistant/tools.json) stays valid for Ollama and the safety layer."""
+
 import json
 from pathlib import Path
 

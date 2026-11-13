@@ -1,4 +1,5 @@
 """Brain: one typed command -> one checked tool call, a plain answer, a rejection or an error. Never executes."""
+
 import json
 import os
 import urllib.error
@@ -27,12 +28,14 @@ class Answer:
 @dataclass
 class Rejection:
     """The model answered, but not with something we may pass on."""
+
     reason: str
 
 
 @dataclass
 class Error:
     """Ollama could not be reached or failed; nothing was decided."""
+
     reason: str
 
 
@@ -45,8 +48,13 @@ def decide(command: str):
         timeout = float(os.environ.get("ASSISTANT_TIMEOUT", "60"))
     except ValueError:
         return Error("ASSISTANT_TIMEOUT is not a number")
-    body = {"model": model, "messages": [{"role": "user", "content": command}],
-            "tools": OLLAMA_TOOLS, "stream": False, "options": {"num_ctx": NUM_CTX}}
+    body = {
+        "model": model,
+        "messages": [{"role": "user", "content": command}],
+        "tools": OLLAMA_TOOLS,
+        "stream": False,
+        "options": {"num_ctx": NUM_CTX},
+    }
     try:
         try:
             reply = _post(f"{host}/api/chat", body, timeout)
@@ -63,12 +71,17 @@ def decide(command: str):
         return Error("Ollama sent a reply that is not JSON")
     try:
         return _check(reply.get("message", {}))
-    except (AttributeError, TypeError):  # valid JSON but not Ollama's shape (non-dict reply, call or function)
+    except (
+        AttributeError,
+        TypeError,
+    ):  # valid JSON but not Ollama's shape (non-dict reply, call or function)
         return Rejection("malformed reply from Ollama")
 
 
 def _post(url, body, timeout):
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        url, json.dumps(body).encode(), {"Content-Type": "application/json"}
+    )
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 

@@ -52,3 +52,4 @@ the app runs it on macOS → the result is spoken back. Exam deliverable: projec
 - Python 3.11+, Ollama (`qwen2.5:7b-instruct` default, `llama3.1:8b-instruct` to compare), pytest.
 - Setup: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
 - Test: `pytest`
+- Style (PEP 8, enforced in CI): `ruff format . && ruff check --fix .` before pushing. Rules in `pyproject.toml`.
