@@ -4,11 +4,56 @@
     "destructive": false,
     "function": {
       "name": "open_app",
-      "description": "Open an installed application by name.",
+      "description": "Open a program installed on this Mac, e.g. 'open Spotify'.",
       "parameters": {
         "type": "object",
         "properties": {
-          "name": {"type": "string", "description": "Application name, e.g. 'Safari' or 'Notepad'."}
+          "name": {"type": "string", "description": "Application name, e.g. 'Safari' or 'Spotify'."}
+        },
+        "required": ["name"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "destructive": false,
+    "function": {
+      "name": "open_url",
+      "description": "Open a website when the user names its address, e.g. 'go to youtube.com'.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {"type": "string", "description": "Website address, e.g. 'youtube.com' or 'https://www.thomasmore.be'."}
+        },
+        "required": ["url"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "destructive": false,
+    "function": {
+      "name": "web_search",
+      "description": "Search the web for a phrase when no website is named, e.g. 'search for the weather in Geel'.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "description": "What to search for, e.g. 'weather in Geel'."}
+        },
+        "required": ["query"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "destructive": true,
+    "function": {
+      "name": "close_app",
+      "description": "Quit a running program, which may lose unsaved work, e.g. 'quit Word'.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "Application name, e.g. 'Microsoft Word' or 'Safari'."}
         },
         "required": ["name"]
       }
@@ -19,12 +64,12 @@
     "destructive": true,
     "function": {
       "name": "download_file",
-      "description": "Download a file from a URL into a folder.",
+      "description": "Download a file from a link and save it to disk, e.g. 'download https://example.com/a.pdf'.",
       "parameters": {
         "type": "object",
         "properties": {
-          "url": {"type": "string", "description": "http(s) URL of the file."},
-          "dest": {"type": "string", "description": "Destination folder, default Downloads."}
+          "url": {"type": "string", "description": "http(s) link to the file, e.g. 'https://example.com/a.pdf'."},
+          "dest": {"type": "string", "description": "Folder to save into, e.g. 'Desktop'; default 'Downloads'."}
         },
         "required": ["url"]
       }
@@ -35,11 +80,11 @@
     "destructive": true,
     "function": {
       "name": "run_shell",
-      "description": "Run a shell command (zsh on macOS, PowerShell on Windows) and return its output.",
+      "description": "Run a zsh command and return its output, only when no other tool fits, e.g. 'list my desktop files'.",
       "parameters": {
         "type": "object",
         "properties": {
-          "command": {"type": "string", "description": "The command to run."}
+          "command": {"type": "string", "description": "The zsh command to run, e.g. 'ls ~/Desktop'."}
         },
         "required": ["command"]
       }

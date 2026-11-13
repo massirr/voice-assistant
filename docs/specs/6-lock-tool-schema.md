@@ -44,7 +44,9 @@ instead of free text.
 - Decisions (Koze, 2026-11-11): v1 = the 3 draft tools + `open_url`, `web_search`, `close_app`. `run_shell` stays
   in v1, always confirmed: flexible for the demo and a concrete case for the paper's ethics section.
 - Decision (Koze, 2026-11-11): v1 is macOS-only (both on Macs, nobody can test Windows). #3 closed.
-- Tests: `tests/test_contract.py` (n tests)
+- Tests: `tests/test_contract.py` (3 tests: v1 lock, Ollama format + `destructive`, macOS-only wording)
+- Manual check (Ubald, 2026-11-12, `qwen2.5:7b-instruct`): 6/6 correct tool, sensible arguments
+  ("quit Word" → `close_app` `Microsoft Word`; the download filled the default `dest` = `Downloads`). No misses for #8.
 
 ## Manual check (Ubald, needs Ollama)
 - Send each phrase to `qwen2.5:7b-instruct` on `/api/chat` with the six tools (`destructive` key removed) → expect:
