@@ -28,6 +28,17 @@ the app runs it on macOS → the result is spoken back. Exam deliverable: projec
 - Short sync (10 min) per work session: what I touched, what I touch next, contract changes coming.
 - **One fact, one place**: link instead of copying.
 
+## Git rules (so we don't have to text about them)
+- **New branch = fresh main:** `git switch main && git pull && git switch -c feat/<issue>-<slug>`.
+- **One person pushes to a branch at a time.** Koze pushes the spec, then the branch is Ubald's until the PR is
+  merged. Koze asks for spec changes in a PR comment and never pushes to it himself.
+- **When `main` changes while you're on any branch:** on your branch run `git pull origin main` (not
+  `git merge main`, the local `main` may be old), fix conflicts, `pytest`, push. Do it before opening the PR, and
+  again whenever the PR says "out of date". Merge conflict in `docs/handover.md`: keep both sides, shorten.
+- **Never rebase or force-push a branch someone else has pulled.** `git pull origin main` only adds a commit.
+- **Merge only what was reviewed:** pushing after a review → say so in the PR, and the reviewer looks again.
+- After merge: delete the branch (GitHub button), then `git switch main && git pull`.
+
 ## Map
 | Need | Look in |
 |---|---|

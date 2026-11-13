@@ -26,6 +26,7 @@ Open the Ollama app once (Applications). It stays in the menu bar and runs in th
 gh auth login                       # GitHub.com → HTTPS → log in with a browser
 git config --global user.name  "Ubald"
 git config --global user.email "<your GitHub email>"
+git config --global pull.rebase false   # `git pull` merges (our rule), no "divergent branches" warning
 gh repo clone massirr/voice-assistant
 cd voice-assistant
 ```
