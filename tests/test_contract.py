@@ -4,26 +4,41 @@ from pathlib import Path
 
 TOOLS = json.loads((Path(__file__).parent.parent / "assistant" / "tools.json").read_text())
 
+# The locked v1 contract (spec #6). Changing this dict is a contract change: PR label `contract`, both approve.
+V1 = {
+    "open_app": False,
+    "open_url": False,
+    "web_search": False,
+    "close_app": True,
+    "download_file": True,
+    "run_shell": True,
+}
 
-def test_every_tool_is_an_ollama_function_with_a_destructive_flag():
+
+def test_contract_is_locked_at_v1():
+    # fails on any added, removed or renamed tool, or a flipped destructive flag (hard rule 2)
+    assert {t["function"]["name"]: t["destructive"] for t in TOOLS} == V1
+    assert len(TOOLS) == len(V1)  # no duplicate names hiding behind the dict
+
+
+def test_every_tool_is_ollama_format_plus_destructive():
     for tool in TOOLS:
-        assert tool["type"] == "function"
-        assert isinstance(tool["destructive"], bool), tool["function"]["name"]
-        assert tool["function"]["description"]
-        assert tool["function"]["parameters"]["type"] == "object"
-
-
-def test_tool_names_are_unique():
-    names = [t["function"]["name"] for t in TOOLS]
-    assert len(names) == len(set(names))
-
-
-def test_required_arguments_exist_in_properties():
-    for tool in TOOLS:
+        name = tool["function"]["name"]
+        assert set(tool) == {"type", "destructive", "function"}, name
+        assert tool["type"] == "function", name
+        assert isinstance(tool["destructive"], bool), name
+        assert set(tool["function"]) == {"name", "description", "parameters"}, name
+        assert tool["function"]["description"].strip(), name
         params = tool["function"]["parameters"]
-        assert set(params.get("required", [])) <= set(params["properties"]), tool["function"]["name"]
+        assert set(params) == {"type", "properties", "required"}, name
+        assert params["type"] == "object", name
+        assert params["required"], name
+        assert set(params["required"]) <= set(params["properties"]), name
+        for arg, spec in params["properties"].items():
+            assert spec["type"] == "string" and spec["description"].strip(), f"{name}.{arg}"
 
 
-def test_run_shell_is_destructive():
-    # ponytail: hard rule 2 in CLAUDE.md; the most dangerous tool must never lose its flag
-    assert next(t for t in TOOLS if t["function"]["name"] == "run_shell")["destructive"] is True
+def test_macos_only_wording():
+    text = json.dumps(TOOLS).lower()
+    for word in ("windows", "powershell", "notepad"):
+        assert word not in text, word
