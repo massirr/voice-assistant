@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-13 · #6 merged. #7 built: `assistant/brain.py` (Ollama client), PR #25 open for Koze.
+2026-11-19 · #6, #7 merged. Specs for demo 1 pushed: #1, #2, #9, #10, each on its own branch. Ubald builds them.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -27,10 +27,31 @@
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
 ## Next steps
-1. Koze: review + merge PR #25 (#7). Ubald: next spec'd issue once Koze pushes it.
-   Reviewer note for #9: `open_url` may get `youtube.com` without a scheme; pass args as a list, never `shell=True`.
-2. Koze: spec #1 confirm, #2 log, #9 macOS executor, one at a time.
-3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
-4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
-   English/Dutch. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+1. **Ubald: build in this order**, one PR each, Koze merges before the next starts. After each merge, on the next
+   branch: `git pull origin main`. #1 and #2 both add to `assistant/safety.py`, so expect a small conflict there.
+   | # | What | Branch, spec |
+   |---|---|---|
+   | 1 | confirm destructive tools | `feat/1-confirm-destructive`, `docs/specs/1-confirm-destructive.md` |
+   | 2 | action log (`logs/actions.jsonl`) | `feat/2-logging`, `docs/specs/2-action-log.md` |
+   | 9 | macOS executor, all 6 tools | `feat/9-macos-executor`, `docs/specs/9-macos-executor.md` |
+   | 10 | `python -m assistant` (demo 1) | `feat/10-e2e-cli`, `docs/specs/10-e2e-cli.md` |
+2. **Koze: no new specs until the first test session.** Writing four ahead broke the "one active spec each" line
+   in `.claude/skills/spec/SKILL.md` on purpose; decide at the session whether to keep or change that line.
+3. **First test session (both, on Ubald's Mac):** see below.
+4. After that: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which machine
+   trains: answered (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model, English/Dutch, the
+   time-box for #15. Then #14 → #15 → #16, after #8.
+
+## First test session (demo 1)
+Ready when #1, #2, #9, #10 are merged and CI is green.
+1. On Ubald's Mac: `git switch main && git pull && source .venv/bin/activate && pip install -r requirements.txt && pytest`
+   → all passed. Ollama app running (menu bar), `ollama list` shows `qwen2.5:7b-instruct`.
+2. Executor alone: the "Manual check" in `docs/specs/done/9-macos-executor.md`. The first `close_app` makes macOS
+   ask for Automation permission for Terminal: allow it (System Settings → Privacy & Security → Automation).
+3. Whole chain: the "Manual check" in `docs/specs/done/10-e2e-cli.md`. Then `tail logs/actions.jsonl`: one line
+   per command, the declined one with `"confirmed": false`.
+4. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
+   wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
+5. Sync (10 min): what worked, what broke → new issues or spec changes; the one-spec rule (step 2 above); try
+   Koze's Mac as the client with `ASSISTANT_OLLAMA_HOST` pointing at Ubald's Ollama (idea in the #10 spec); who
+   specs/builds next: #4 speak, #11 speech-to-text, #8 reliability.
