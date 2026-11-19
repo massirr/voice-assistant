@@ -50,7 +50,8 @@ Ready when #1, #2, #9, #10 are merged and CI is green.
    ask for Automation permission for Terminal: allow it (System Settings → Privacy & Security → Automation).
 3. Whole chain: the "Manual check" in `docs/specs/done/10-e2e-cli.md`. Then `tail logs/actions.jsonl`: one line
    per command, the declined one with `"confirmed": false`.
-4. Same chain from Koze's Mac, the model still on Ubald's: `docs/setup.md` → step 6. Repeat step 3 there.
+4. Same chain from Koze's Mac, the model still on Ubald's, via Tailscale node sharing: `docs/setup.md` → step 6
+   (first time: install + share, ~10 min). Repeat step 3 there.
 5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
    wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
 6. Sync (10 min): what worked, what broke → new issues or spec changes; the one-spec rule (step 2 above); who

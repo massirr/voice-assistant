@@ -59,21 +59,33 @@ Then the `reviewer` agent, `/spec-close`, and the PR goes to Koze.
 Done when: `gh auth status` says logged in, `pytest` passes, `ollama list` shows both models.
 
 ## 6. Koze's Mac as the client (model stays on Ubald's Mac)
-The assistant runs on Koze's Mac (and opens/quits apps *there*); only the brain's question goes over the network
-to Ollama on Ubald's Mac. No model loads on Koze's machine. Both Macs on the same Wi-Fi.
+The assistant runs on Koze's Mac (and opens/quits apps *there*); only the brain's question goes to Ollama on
+Ubald's Mac, through **Tailscale** (a private, encrypted network between our devices; works on any Wi-Fi, also
+school Wi-Fi). No model loads on Koze's machine. **Each of us uses our own Tailscale account**: Ubald shares only
+his Mac with Koze ("node sharing"). Nobody signs in on the other's laptop. Done once, during the first test session.
 
-On **Ubald's Mac**, let Ollama accept connections from the network, then quit and reopen the Ollama app:
+**Once, both:** install Tailscale (`brew install --cask tailscale`, or tailscale.com/download), open it, sign in
+with your own account (free plan).
+
+**Once, Ubald:** Tailscale admin page (login.tailscale.com) → Machines → your Mac → **Share** → invite Koze's
+email. **Koze:** accept the invite. Ubald's Mac now shows up in Koze's Tailscale. Sharing is one-way: Koze can
+reach that one Mac, Ubald's Mac can't reach Koze's, and Ubald can unshare at any time.
+
+**Each test session, Ubald's Mac:** make Ollama listen on the Tailscale address only (not on the Wi-Fi), then quit
+and reopen the Ollama app:
 ```bash
-launchctl setenv OLLAMA_HOST 0.0.0.0     # default is localhost only
-ipconfig getifaddr en0                   # Ubald's address, e.g. 192.168.1.23
+tailscale ip -4                              # e.g. 100.101.102.103 (also in the Tailscale menu-bar icon)
+launchctl setenv OLLAMA_HOST 100.101.102.103 # your address from the line above
 ```
-On **Koze's Mac** (repo set up as in step 3, no `ollama` needed):
+While this is on, Ubald's own runs need `ASSISTANT_OLLAMA_HOST=http://100.101.102.103:11434` too (Ollama no
+longer answers on `localhost`). When done: `launchctl unsetenv OLLAMA_HOST`, reopen Ollama.
+
+**Each test session, Koze's Mac** (repo set up as in step 3, no `ollama` needed):
 ```bash
-curl http://192.168.1.23:11434/api/tags                 # lists Ubald's models → the connection works
-ASSISTANT_OLLAMA_HOST=http://192.168.1.23:11434 python -m assistant
+curl http://100.101.102.103:11434/api/tags                  # lists Ubald's models → the connection works
+ASSISTANT_OLLAMA_HOST=http://100.101.102.103:11434 python -m assistant
 ```
-- Include `http://`, our code needs the scheme. Use Ubald's address from above, not the example.
-- Ollama has no password: anyone on the same Wi-Fi can use it while this is on. Fine at home, not on public or
-  school Wi-Fi (which often blocks Mac-to-Mac traffic anyway; use a phone hotspot then). When done, on Ubald's Mac:
-  `launchctl unsetenv OLLAMA_HOST`, then reopen Ollama.
+- Use Ubald's address, not the example, and include `http://`: our code needs the scheme.
+- `curl` hangs → is Tailscale on (both Macs)? Was Ollama reopened after `setenv`? Ollama fails to start → Tailscale
+  was off when it started: turn Tailscale on, reopen Ollama.
 - The first `close_app` asks for Automation permission on Koze's Mac too.
