@@ -57,3 +57,23 @@ claude                              # "build the spec in docs/specs/<n>-<slug>.m
 Then the `reviewer` agent, `/spec-close`, and the PR goes to Koze.
 
 Done when: `gh auth status` says logged in, `pytest` passes, `ollama list` shows both models.
+
+## 6. Koze's Mac as the client (model stays on Ubald's Mac)
+The assistant runs on Koze's Mac (and opens/quits apps *there*); only the brain's question goes over the network
+to Ollama on Ubald's Mac. No model loads on Koze's machine. Both Macs on the same Wi-Fi.
+
+On **Ubald's Mac**, let Ollama accept connections from the network, then quit and reopen the Ollama app:
+```bash
+launchctl setenv OLLAMA_HOST 0.0.0.0     # default is localhost only
+ipconfig getifaddr en0                   # Ubald's address, e.g. 192.168.1.23
+```
+On **Koze's Mac** (repo set up as in step 3, no `ollama` needed):
+```bash
+curl http://192.168.1.23:11434/api/tags                 # lists Ubald's models → the connection works
+ASSISTANT_OLLAMA_HOST=http://192.168.1.23:11434 python -m assistant
+```
+- Include `http://`, our code needs the scheme. Use Ubald's address from above, not the example.
+- Ollama has no password: anyone on the same Wi-Fi can use it while this is on. Fine at home, not on public or
+  school Wi-Fi (which often blocks Mac-to-Mac traffic anyway; use a phone hotspot then). When done, on Ubald's Mac:
+  `launchctl unsetenv OLLAMA_HOST`, then reopen Ollama.
+- The first `close_app` asks for Automation permission on Koze's Mac too.
