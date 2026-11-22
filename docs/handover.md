@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-13 · #6 merged. #7 built: `assistant/brain.py` (Ollama client), PR #25 open for Koze.
+2026-11-22 · #6, #7 merged. #1 (PR #30) and #2 built, PRs open for Koze. Specs #9, #10 on their branches.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -14,6 +14,9 @@
 - **Brain (#7):** `decide(command)` → `ToolCall` / `Answer` / `Rejection` / `Error`, validated against
   `tools.json`, never executes. Env: `ASSISTANT_OLLAMA_HOST`, `ASSISTANT_MODEL`, `ASSISTANT_TIMEOUT`. Spec:
   [done/7-ollama-client.md](specs/done/7-ollama-client.md). `ToolCall` has no `destructive` flag: #1/#9 look it up.
+- **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
+  `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
+  passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
 - Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
   #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
