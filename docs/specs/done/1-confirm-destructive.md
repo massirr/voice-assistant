@@ -1,5 +1,5 @@
 # Confirmation step for destructive tools  (#1)
-Status: in progress · Owner: Ubald (builds), Koze (spec) · Area: safety · Tests: `tests/test_safety.py`
+Status: done · Owner: Ubald (builds), Koze (spec) · Area: safety · Tests: `tests/test_safety.py`
 
 ## Goal
 Before a tool marked `"destructive": true` in `tools.json` runs, the user sees exactly what will happen and must
@@ -14,23 +14,23 @@ don't clearly say yes, nothing happens. New term, **fail closed**: when in doubt
 error), the safe choice, not running, wins.
 
 ## Acceptance criteria
-1. [ ] `confirm(call, ask)` in `assistant/safety.py` takes a tool call from the brain (#7) and a function that
+1. [x] `confirm(call, ask)` in `assistant/safety.py` takes a tool call from the brain (#7) and a function that
        asks the user a question and returns the answer. It returns run / don't run. (`ask` is typed input now,
        speech later, a fake in tests.)
-2. [ ] Whether a tool is destructive is read from `tools.json`, not from a list in the code. A tool name not in
+2. [x] Whether a tool is destructive is read from `tools.json`, not from a list in the code. A tool name not in
        `tools.json` is never approved.
-3. [ ] Non-destructive tool → approved without asking.
-4. [ ] Destructive tool → the question names the action and **every** argument in full, e.g.
+3. [x] Non-destructive tool → approved without asking.
+4. [x] Destructive tool → the question names the action and **every** argument in full, e.g.
        `run_shell: command = "rm -rf ~/x"`. Nothing shortened, so what you approve is what runs.
-5. [ ] Only `yes` / `y` (any case, surrounding spaces ignored) approves. Anything else, empty answer, or `ask`
+5. [x] Only `yes` / `y` (any case, surrounding spaces ignored) approves. Anything else, empty answer, or `ask`
        raising an error (Ctrl-C, end of input, mic failure) → not approved, no crash.
-6. [ ] Every destructive call asks again: no "remember my answer", no "yes to all".
-7. [ ] Nothing skips the question: no flag, argument, env var or config. A test sets env vars like `ASSUME_YES=1`
+6. [x] Every destructive call asks again: no "remember my answer", no "yes to all".
+7. [x] Nothing skips the question: no flag, argument, env var or config. A test sets env vars like `ASSUME_YES=1`
        and `CI=true` and checks it still asks (CLAUDE.md hard rule 2).
-8. [ ] Tests with a fake `ask` cover each criterion; no model needed.
+8. [x] Tests with a fake `ask` cover each criterion; no model needed.
 
 ## Affected code
-- `assistant/safety.py` new (to confirm), `tests/test_safety.py` new
+- `assistant/safety.py` new, `tests/test_safety.py` new
 - Contract change: none. Reads `tools.json` (the `destructive` key), never writes it.
 - Safety: this *is* the safety step; criterion 7 is hard rule 2.
 
@@ -40,12 +40,16 @@ error), the safe choice, not running, wins.
 - Executing the tool (#9).
 
 ## Reviews
-- Reviewer: <finding> → criteria …. Left: <none>
+- Reviewer (behaviour): all criteria 1-8 met; two small fail-closed hardening points → fixed: non-dict
+  arguments refuse without crash (criterion 5), a tool without the `destructive` key counts as destructive
+  (criterion 2), both tested. Left: none.
+- Reviewer (safety): no bypass path found, destructive tools are always confirmed. Left: none.
+- Reviewer (contract): `tools.json` unchanged. Left: none.
 
 ## Notes
 - Decisions (Koze, to confirm at sync): yes = only `yes`/`y`, everything else is no (criterion 5); the user's
   answer is not logged here, that's #2.
-- Tests: `tests/test_safety.py` (n tests)
+- Tests: `tests/test_safety.py` (10 tests, 34 cases with parametrize); suite 74 passed.
 
 ## Manual check (any machine, no model)
 - `python -c "from assistant.safety import confirm; from assistant.brain import ToolCall; print(confirm(ToolCall('run_shell', {'command': 'ls ~/Desktop'}), input))"`
