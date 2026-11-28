@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-22 · #6, #7 merged. #1 built: `assistant/safety.py` (confirm), PR open for Koze. Specs #2, #9, #10 on their branches.
+2026-11-28 · #6, #7, #2, #9 merged. #1 built: `assistant/safety.py` (confirm), PR #30 open for Koze. #10 waits for #1.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -17,6 +17,12 @@
 - **Confirm (#1):** `safety.confirm(call, ask)` → True/False. Safe tools pass, destructive ones ask every time
   with every argument in full; only `yes`/`y` approves, anything else (error, Ctrl-C, unknown tool) refuses.
   Spec: [done/1-confirm-destructive.md](specs/done/1-confirm-destructive.md).
+- **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
+  `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
+  passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
+- **macOS executor (#9):** `executors.mac.run(call)` → `(ok, text)`, never raises, never asks (confirm comes first,
+  wired in #10). List args only, `run_shell` = `zsh -c` with PATH+HOME, 30 s, 2000 chars. First `close_app` may
+  trigger the macOS Automation prompt. Spec: [done/9-macos-executor.md](specs/done/9-macos-executor.md).
 - Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
   #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -30,10 +36,7 @@
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
 ## Next steps
-1. Koze: review + merge the #1 PR. Ubald: then #2 → #9 → #10, one PR each (order and branches: PR #29).
-   #2 also adds to `assistant/safety.py`: expect a small conflict.
-   Reviewer note for #9: `open_url` may get `youtube.com` without a scheme; pass args as a list, never `shell=True`.
-2. Koze: no new specs until the first test session (PR #29).
+1. Koze: review + merge PR #30 (#1). Ubald: then #10; no new specs until the first test session (PR #29).
 3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
 4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
    machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
