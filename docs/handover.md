@@ -14,6 +14,9 @@
 - **Brain (#7):** `decide(command)` → `ToolCall` / `Answer` / `Rejection` / `Error`, validated against
   `tools.json`, never executes. Env: `ASSISTANT_OLLAMA_HOST`, `ASSISTANT_MODEL`, `ASSISTANT_TIMEOUT`. Spec:
   [done/7-ollama-client.md](specs/done/7-ollama-client.md). `ToolCall` has no `destructive` flag: #1/#9 look it up.
+- **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
+  `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
+  passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
 - **macOS executor (#9):** `executors.mac.run(call)` → `(ok, text)`, never raises, never asks (confirm comes first,
   wired in #10). List args only, `run_shell` = `zsh -c` with PATH+HOME, 30 s, 2000 chars. First `close_app` may
   trigger the macOS Automation prompt. Spec: [done/9-macos-executor.md](specs/done/9-macos-executor.md).
