@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-19 · #6, #7 merged. Specs for demo 1 pushed: #1, #2, #9, #10, each on its own branch. Ubald builds them.
+2026-11-28 · #6, #7, #2, #9 merged. #1 built: `assistant/safety.py` (confirm), PR #30 open for Koze. #10 waits for #1.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -14,6 +14,15 @@
 - **Brain (#7):** `decide(command)` → `ToolCall` / `Answer` / `Rejection` / `Error`, validated against
   `tools.json`, never executes. Env: `ASSISTANT_OLLAMA_HOST`, `ASSISTANT_MODEL`, `ASSISTANT_TIMEOUT`. Spec:
   [done/7-ollama-client.md](specs/done/7-ollama-client.md). `ToolCall` has no `destructive` flag: #1/#9 look it up.
+- **Confirm (#1):** `safety.confirm(call, ask)` → True/False. Safe tools pass, destructive ones ask every time
+  with every argument in full; only `yes`/`y` approves, anything else (error, Ctrl-C, unknown tool) refuses.
+  Spec: [done/1-confirm-destructive.md](specs/done/1-confirm-destructive.md).
+- **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
+  `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
+  passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
+- **macOS executor (#9):** `executors.mac.run(call)` → `(ok, text)`, never raises, never asks (confirm comes first,
+  wired in #10). List args only, `run_shell` = `zsh -c` with PATH+HOME, 30 s, 2000 chars. First `close_app` may
+  trigger the macOS Automation prompt. Spec: [done/9-macos-executor.md](specs/done/9-macos-executor.md).
 - Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
   #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -27,20 +36,12 @@
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
 ## Next steps
-1. **Ubald: build in this order**, one PR each, Koze merges before the next starts. After each merge, on the next
-   branch: `git pull origin main`. #1 and #2 both add to `assistant/safety.py`, so expect a small conflict there.
-   | # | What | Branch, spec |
-   |---|---|---|
-   | 1 | confirm destructive tools | `feat/1-confirm-destructive`, `docs/specs/1-confirm-destructive.md` |
-   | 2 | action log (`logs/actions.jsonl`) | `feat/2-logging`, `docs/specs/2-action-log.md` |
-   | 9 | macOS executor, all 6 tools | `feat/9-macos-executor`, `docs/specs/9-macos-executor.md` |
-   | 10 | `python -m assistant` (demo 1) | `feat/10-e2e-cli`, `docs/specs/10-e2e-cli.md` |
-2. **Koze: no new specs until the first test session.** Writing four ahead broke the "one active spec each" line
-   in `.claude/skills/spec/SKILL.md` on purpose; decide at the session whether to keep or change that line.
-3. **First test session (both, on Ubald's Mac):** see below.
-4. After that: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which machine
-   trains: answered (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model, English/Dutch, the
-   time-box for #15. Then #14 → #15 → #16, after #8.
+1. Koze: review + merge PR #30 (#1). Ubald: then #10; no new specs until the first test session (PR #29).
+2. First demo target: typed text → tool call → executed on one OS → printed result (#10).
+3. First test session (both, on Ubald's Mac): see below.
+4. After that, discuss the open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
+   machine trains is answered there (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
+   English/Dutch, and the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
 
 ## First test session (demo 1)
 Ready when #1, #2, #9, #10 are merged and CI is green.
@@ -54,5 +55,5 @@ Ready when #1, #2, #9, #10 are merged and CI is green.
    (first time: install + share, ~10 min). Repeat step 3 there.
 5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
    wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
-6. Sync (10 min): what worked, what broke → new issues or spec changes; the one-spec rule (step 2 above); who
-   specs/builds next: #4 speak, #11 speech-to-text, #8 reliability.
+6. Sync (10 min): what worked, what broke → new issues or spec changes; who specs/builds next: #4 speak,
+   #11 speech-to-text, #8 reliability.
