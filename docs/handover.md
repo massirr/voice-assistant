@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-22 · #6, #7 merged. #1 (PR #30), #2 (PR #31), #9 built, PRs open for Koze. #10 waits for those three.
+2026-11-28 · #6, #7, #2, #9 merged. #1 built: `assistant/safety.py` (confirm), PR #30 open for Koze. #10 waits for #1.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -14,6 +14,9 @@
 - **Brain (#7):** `decide(command)` → `ToolCall` / `Answer` / `Rejection` / `Error`, validated against
   `tools.json`, never executes. Env: `ASSISTANT_OLLAMA_HOST`, `ASSISTANT_MODEL`, `ASSISTANT_TIMEOUT`. Spec:
   [done/7-ollama-client.md](specs/done/7-ollama-client.md). `ToolCall` has no `destructive` flag: #1/#9 look it up.
+- **Confirm (#1):** `safety.confirm(call, ask)` → True/False. Safe tools pass, destructive ones ask every time
+  with every argument in full; only `yes`/`y` approves, anything else (error, Ctrl-C, unknown tool) refuses.
+  Spec: [done/1-confirm-destructive.md](specs/done/1-confirm-destructive.md).
 - **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
   `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
   passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
@@ -33,8 +36,7 @@
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
 ## Next steps
-1. Koze: review + merge PR #25 (#7). Ubald: next spec'd issue once Koze pushes it.
-2. Koze: spec #1 confirm, #2 log, #9 macOS executor, one at a time.
+1. Koze: review + merge PR #30 (#1). Ubald: then #10; no new specs until the first test session (PR #29).
 3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
 4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
    machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
