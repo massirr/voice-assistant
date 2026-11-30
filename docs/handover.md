@@ -37,7 +37,23 @@
 
 ## Next steps
 1. Koze: review + merge PR #30 (#1). Ubald: then #10; no new specs until the first test session (PR #29).
-3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
-4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
-   English/Dutch. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+2. First demo target: typed text → tool call → executed on one OS → printed result (#10).
+3. First test session (both, on Ubald's Mac): see below.
+4. After that, discuss the open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
+   machine trains is answered there (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
+   English/Dutch, and the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+
+## First test session (demo 1)
+Ready when #1, #2, #9, #10 are merged and CI is green.
+1. On Ubald's Mac: `git switch main && git pull && source .venv/bin/activate && pip install -r requirements.txt && pytest`
+   → all passed. Ollama app running (menu bar), `ollama list` shows `qwen2.5:7b-instruct`.
+2. Executor alone: the "Manual check" in `docs/specs/done/9-macos-executor.md`. The first `close_app` makes macOS
+   ask for Automation permission for Terminal: allow it (System Settings → Privacy & Security → Automation).
+3. Whole chain: the "Manual check" in `docs/specs/done/10-e2e-cli.md`. Then `tail logs/actions.jsonl`: one line
+   per command, the declined one with `"confirmed": false`.
+4. Same chain from Koze's Mac, the model still on Ubald's, via Tailscale node sharing: `docs/setup.md` → step 6
+   (first time: install + share, ~10 min). Repeat step 3 there.
+5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
+   wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
+6. Sync (10 min): what worked, what broke → new issues or spec changes; who specs/builds next: #4 speak,
+   #11 speech-to-text, #8 reliability.
