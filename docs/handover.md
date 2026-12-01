@@ -1,6 +1,6 @@
 # Handover — current state
 
-2026-11-13 · #6 merged. #7 built: `assistant/brain.py` (Ollama client), PR #25 open for Koze.
+2026-11-28 · #6, #7, #2, #9 merged. #1 built: `assistant/safety.py` (confirm), PR #30 open for Koze. #10 waits for #1.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -14,6 +14,15 @@
 - **Brain (#7):** `decide(command)` → `ToolCall` / `Answer` / `Rejection` / `Error`, validated against
   `tools.json`, never executes. Env: `ASSISTANT_OLLAMA_HOST`, `ASSISTANT_MODEL`, `ASSISTANT_TIMEOUT`. Spec:
   [done/7-ollama-client.md](specs/done/7-ollama-client.md). `ToolCall` has no `destructive` flag: #1/#9 look it up.
+- **Confirm (#1):** `safety.confirm(call, ask)` → True/False. Safe tools pass, destructive ones ask every time
+  with every argument in full; only `yes`/`y` approves, anything else (error, Ctrl-C, unknown tool) refuses.
+  Spec: [done/1-confirm-destructive.md](specs/done/1-confirm-destructive.md).
+- **Action log (#2):** `safety.log_action(transcript, tool, args, confirmed, result)` appends one JSON line to
+  `logs/actions.jsonl` (git-ignored); a failed write warns, never crashes. #10 calls it after the executor and
+  passes the "not run" text for declined calls. Spec: [done/2-action-log.md](specs/done/2-action-log.md).
+- **macOS executor (#9):** `executors.mac.run(call)` → `(ok, text)`, never raises, never asks (confirm comes first,
+  wired in #10). List args only, `run_shell` = `zsh -c` with PATH+HOME, 30 s, 2000 chars. First `close_app` may
+  trigger the macOS Automation prompt. Spec: [done/9-macos-executor.md](specs/done/9-macos-executor.md).
 - Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
   #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -27,10 +36,24 @@
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
 ## Next steps
-1. Koze: review + merge PR #25 (#7). Ubald: next spec'd issue once Koze pushes it.
-   Reviewer note for #9: `open_url` may get `youtube.com` without a scheme; pass args as a list, never `shell=True`.
-2. Koze: spec #1 confirm, #2 log, #9 macOS executor, one at a time.
-3. First demo target: typed text → tool call → executed on one OS → printed result (#10).
-4. Both, at the first sync: open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains: answered in 0002 (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
-   English/Dutch. Set the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+1. Koze: review + merge PR #30 (#1). Ubald: then #10; no new specs until the first test session (PR #29).
+2. First demo target: typed text → tool call → executed on one OS → printed result (#10).
+3. First test session (both, on Ubald's Mac): see below.
+4. After that, discuss the open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
+   machine trains is answered there (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
+   English/Dutch, and the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+
+## First test session (demo 1)
+Ready when #1, #2, #9, #10 are merged and CI is green.
+1. On Ubald's Mac: `git switch main && git pull && source .venv/bin/activate && pip install -r requirements.txt && pytest`
+   → all passed. Ollama app running (menu bar), `ollama list` shows `qwen2.5:7b-instruct`.
+2. Executor alone: the "Manual check" in `docs/specs/done/9-macos-executor.md`. The first `close_app` makes macOS
+   ask for Automation permission for Terminal: allow it (System Settings → Privacy & Security → Automation).
+3. Whole chain: the "Manual check" in `docs/specs/done/10-e2e-cli.md`. Then `tail logs/actions.jsonl`: one line
+   per command, the declined one with `"confirmed": false`.
+4. Same chain from Koze's Mac, the model still on Ubald's, via Tailscale node sharing: `docs/setup.md` → step 6
+   (first time: install + share, ~10 min). Repeat step 3 there.
+5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
+   wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
+6. Sync (10 min): what worked, what broke → new issues or spec changes; who specs/builds next: #4 speak,
+   #11 speech-to-text, #8 reliability.
