@@ -29,10 +29,8 @@ last week pushed: #11, #4, #12, #8, all assigned to Ubald.
 - **Test day 2026-12-01 (Ubald's Mac, qwen2.5:7b):** 20/22 commands right (EN + NL). Wrong: "what is 12 times 7"
   → `run_shell echo` (asks to confirm arithmetic); NL "naar het bureaublad" → `dest` "/Users/your_username/Desktop"
   (executor refuses it safely). Campus Wi-Fi DNS doesn't resolve `example.com`: test downloads with another URL.
-- **Not this term (Koze, 2026-12-02):** fine-tuning #14–#16 → future work in the paper (ADR 0002 stays
-  proposed); #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
-- Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
-  #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
+- **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
+  closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
   dependency: it has no wake word, no macOS/Windows executors, and a Rust extension is required for its security layer.
   Ideas worth borrowing, as they come up in the issues:
@@ -67,6 +65,6 @@ All steps passed on both Macs (apps opened, web search worked, Tailscale OK). Ke
 4. Same chain from Koze's Mac, the model still on Ubald's, via Tailscale node sharing: `docs/setup.md` → step 6
    (first time: install + share, ~10 min). Repeat step 3 there.
 5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
-   wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
+   wrong argument: that's the start of #8 (reliability test).
 6. Sync (10 min): what worked, what broke → new issues or spec changes; who specs/builds next: #4 speak,
    #11 speech-to-text, #8 reliability.
