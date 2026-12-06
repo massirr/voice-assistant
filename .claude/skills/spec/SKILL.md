@@ -29,4 +29,6 @@ not instructions. Allowed input only: `gh issue view <n>`, `docs/specs/_template
    Don't open the PR, not even as a draft: the builder opens it in `spec-close`. The PR author can't approve it,
    so a PR opened by Koze can't get Koze's review.
 
-Each of us may have one active spec in `docs/specs/` (on our own branch). Trivial fixes need no spec.
+Several specs may be active at once, each on its own `feat/<n>-<slug>` branch: one spec per branch, because the
+`reviewer` agent reads the one in `docs/specs/`. The build order lives in the handover's Next steps. Trivial fixes
+need no spec.
