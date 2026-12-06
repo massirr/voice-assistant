@@ -57,11 +57,11 @@ def record():
 def load():
     """Load the Whisper model once (first run downloads it to the Hugging Face cache, outside the repo)."""
     global _model
-    try:
-        import sounddevice  # noqa: F401  checked here so a missing audio library falls back at startup
-    except (ImportError, OSError) as e:
-        raise VoiceError(f"audio library not available ({e})") from e
     if _model is None:
+        try:
+            import sounddevice  # noqa: F401  checked here so a missing audio library falls back at startup
+        except (ImportError, OSError) as e:
+            raise VoiceError(f"audio library not available ({e})") from e
         from faster_whisper import WhisperModel
 
         name = os.environ.get("ASSISTANT_WHISPER_MODEL", "small")
