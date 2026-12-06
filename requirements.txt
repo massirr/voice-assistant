@@ -3,3 +3,5 @@ ruff==0.17.5
 faster-whisper==1.2.1
 sounddevice==0.5.6
 numpy==2.5.5
+# macOS only: on Linux it needs tflite-runtime (no Python 3.12 build); CI fakes it
+openwakeword==0.6.0; sys_platform == "darwin"

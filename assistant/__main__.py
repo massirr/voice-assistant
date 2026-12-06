@@ -95,9 +95,13 @@ def main(argv=None):
     parser.add_argument("--voice", action="store_true", help="empty Enter = speak a command")
     parser.add_argument("--speak", action="store_true", help="read every result aloud (macOS say)")
     parser.add_argument(
+        "--wake", action="store_true", help='say "hey Jarvis" instead of pressing Enter'
+    )
+    parser.add_argument(
         "--timing", action="store_true", help="with --voice: print transcription time"
     )
     args = parser.parse_args(argv)
+    args.voice = args.voice or args.wake  # #12 criterion 8: --wake implies --voice (and so --speak)
     # #4 criterion 7: --voice implies --speak
     speaking = (args.speak or args.voice) and speak.check()
 
@@ -110,18 +114,37 @@ def main(argv=None):
             ears = voice
         except Exception as e:
             print(f"Voice off, typing only: {e}")
-    print(
-        "Press Enter and speak, or type a command (quit, exit or Ctrl-D to stop)."
-        if ears
-        else "Type a command (quit, exit or Ctrl-D to stop)."
-    )
+    waking = False
+    if args.wake and ears:
+        try:
+            word = ears.load_wake()
+            waking = True
+        except Exception as e:
+            print(f"Wake word off, press Enter to talk: {e}")
+    if waking:
+        print(f'Say "{word.replace("_", " ")}", then your command (Ctrl-C to stop).')
+    else:
+        print(
+            "Press Enter and speak, or type a command (quit, exit or Ctrl-D to stop)."
+            if ears
+            else "Type a command (quit, exit or Ctrl-D to stop)."
+        )
     try:
         while True:
-            line = input("> ").strip()
-            if line.lower() in ("quit", "exit"):
-                break
-            if not line and ears:
+            if waking and ears:
+                try:
+                    ears.wait_for_wake()  # mic closed again before hear() opens it
+                except Exception as e:
+                    print(f"Wake word off, press Enter to talk: {e}")
+                    waking = False
+                    continue
                 line = _hear_or_off(args.timing)
+            else:
+                line = input("> ").strip()
+                if line.lower() in ("quit", "exit"):
+                    break
+                if not line and ears:
+                    line = _hear_or_off(args.timing)
             if line:
                 handle(line)
     except (EOFError, KeyboardInterrupt):
