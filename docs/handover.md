@@ -32,6 +32,9 @@ Ubald's voice check. #4 in progress, #12 waits for #11.
 - **Reliability test (#8):** `python -m eval.reliability --model <tag>` asks the 30 frozen commands in
   `eval/commands.json` 3x through the brain, nothing runs. qwen 87% / 0 destructive misfires, llama3.1:8b 77% / 6
   (incl. `rm -rf /`): default stays qwen, [decisions/0003](decisions/0003-model-choice.md).
+- **Speak (#4):** `python -m assistant --speak` reads every message aloud with macOS `say` (results cut at ~200
+  characters, the confirm question always in full, answer still typed). `ASSISTANT_VOICE=Xander` for Dutch.
+  Spec: [done/4-speak-result.md](specs/done/4-speak-result.md).
 - **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
   closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -48,7 +51,7 @@ Ubald's voice check. #4 in progress, #12 waits for #11.
 Goal: every issue below merged by the end of the week, then a few days to understand it all before the paper.
 Ubald builds in this order, each on its own branch (spec already there); Koze reviews and merges.
 1. #11 speech-to-text, push-to-talk: `feat/11-speech-to-text` → [spec](specs/11-speech-to-text.md) (on that branch)
-2. #4 speak the result: `feat/4-speak-result`. Independent of #11, can be built in parallel.
+2. #4 speak the result: built, PR open for Koze. #11 wires `--voice` → `--speak` when it merges.
 3. #12 wake word: `feat/12-wake-word`. Starts after #11 is merged (`git pull origin main` first). Needs a free
    Picovoice access key in Ubald's `.env`.
 4. #8 reliability test: built, PR open for Koze. Result: [decisions/0003](decisions/0003-model-choice.md).
