@@ -1,7 +1,7 @@
 # Handover — current state
 
-2026-12-06 · #1, #2, #6, #7, #9, #10 merged. #8 built, PR open (default model stays qwen). #11 built, waits for
-Ubald's voice check. #4 in progress, #12 waits for #11.
+2026-12-06 · #1, #2, #4, #6, #7, #8, #9, #10 merged. #11 PR open (voice check with Ubald's own voice still to do).
+#12 built on top of #11 with openWakeWord (Picovoice gives keys to companies only), PR waits for #11.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -35,6 +35,9 @@ Ubald's voice check. #4 in progress, #12 waits for #11.
 - **Speak (#4):** `python -m assistant --speak` reads every message aloud with macOS `say` (results cut at ~200
   characters, the confirm question always in full, answer still typed). `ASSISTANT_VOICE=Xander` for Dutch.
   Spec: [done/4-speak-result.md](specs/done/4-speak-result.md).
+- **Voice (#11):** `python -m assistant --voice`: empty Enter → speak → Whisper (`small`, local, EN/NL) → same
+  `handle()`. Also turns `--speak` on, and the confirm question is **answered by voice**: only "yes"/"ja"/"yeah"
+  approves; silence or a mic error → typed. ~1.5 s to transcribe. Spec: [done/11-speech-to-text.md](specs/done/11-speech-to-text.md).
 - **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
   closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -50,12 +53,9 @@ Ubald's voice check. #4 in progress, #12 waits for #11.
 ## Next steps (this week)
 Goal: every issue below merged by the end of the week, then a few days to understand it all before the paper.
 Ubald builds in this order, each on its own branch (spec already there); Koze reviews and merges.
-1. #11 speech-to-text, push-to-talk: `feat/11-speech-to-text` → [spec](specs/11-speech-to-text.md) (on that branch)
-2. #4 speak the result: built, PR open for Koze. #11 wires `--voice` → `--speak` when it merges.
-3. #12 wake word: `feat/12-wake-word`. Starts after #11 is merged (`git pull origin main` first). Needs a free
-   Picovoice access key in Ubald's `.env`.
-4. #8 reliability test: built, PR open for Koze. Result: [decisions/0003](decisions/0003-model-choice.md).
-5. Then #13: paper outline + both of us able to explain the whole pipeline.
+1. #11: Ubald does the voice check with his own voice; Koze reviews (criterion 6 changed: voice confirm) and merges.
+2. #12 wake word: PR open on top of #11 (openWakeWord, "hey Jarvis", no key). Koze: OK the switch from Porcupine.
+3. Then #13: paper outline + both of us able to explain the whole pipeline.
 
 Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.
 

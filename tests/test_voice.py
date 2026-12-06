@@ -28,7 +28,7 @@ def ears(monkeypatch):
 
     def record():
         item = fake.recordings.pop(0)
-        if isinstance(item, Exception):
+        if isinstance(item, BaseException):
             raise item
         return item
 
@@ -62,13 +62,70 @@ def test_nothing_heard_never_reaches_brain(chain, ears, capsys, audio, text):
     assert chain["ran"] == []
 
 
-def test_spoken_destructive_call_plus_typed_no_never_runs(chain, ears):
-    chain["replies"]["quit Calculator"] = ToolCall("close_app", {"name": "Calculator"})
-    ears.recordings, ears.texts = [SOUND], ["quit Calculator"]
-    chain["keys"] = ["", "no"]
+QUIT = ToolCall("close_app", {"name": "Calculator"})
+
+
+@pytest.mark.parametrize("answer", ["Yes.", "yes", "Ja!", " ja ", "Yeah"])
+def test_spoken_yes_runs_the_destructive_call(chain, ears, answer):
+    chain["replies"]["quit Calculator"] = QUIT
+    ears.recordings, ears.texts = [SOUND, SOUND], ["quit Calculator", answer]
+    chain["keys"] = [""]  # one Enter for the command, the answer is spoken
+    cli.main(["--voice"])
+    assert [c.name for c in chain["ran"]] == ["close_app"]
+    assert chain["logged"]()[0]["confirmed"] is True
+    assert ears.spoken[0].startswith("close_app") and ears.spoken[-1] == "did close_app"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "No.",
+        "nee",
+        "yes no",
+        "Yes, please.",
+        "yesterday",
+        "Jazz",
+        "  ",
+        "Quit Calculator",
+        "Y.",
+        "y",
+    ],
+)
+def test_anything_but_a_clear_spoken_yes_never_runs(chain, ears, answer):
+    chain["replies"]["quit Calculator"] = QUIT
+    ears.recordings, ears.texts = [SOUND, SOUND], ["quit Calculator", answer]
+    chain["keys"] = [""]  # blank answer -> typed fallback -> end of input: still not a yes
     cli.main(["--voice"])
     assert chain["ran"] == []
     assert chain["logged"]()[0]["confirmed"] is False
+
+
+def test_silent_answer_falls_back_to_typing_and_typed_no_never_runs(chain, ears, capsys):
+    chain["replies"]["quit Calculator"] = QUIT
+    ears.recordings, ears.texts = [SOUND, None], ["quit Calculator"]
+    chain["keys"] = ["", "no"]
+    cli.main(["--voice"])
+    assert cli.DIDNT_CATCH in capsys.readouterr().out
+    assert any(p.startswith("close_app") for p in chain["prompts"])  # asked again, typed
+    assert chain["ran"] == []
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt(), RuntimeError("driver crash")])
+def test_ctrl_c_or_crash_while_answering_never_runs(chain, ears, error):
+    chain["replies"]["quit Calculator"] = QUIT
+    ears.recordings, ears.texts = [SOUND, error], ["quit Calculator"]
+    chain["keys"] = [""]  # nothing typed afterwards: end of input
+    cli.main(["--voice"])
+    assert chain["ran"] == []
+
+
+def test_mic_error_while_answering_falls_back_to_typing(chain, ears, capsys):
+    chain["replies"]["quit Calculator"] = QUIT
+    ears.recordings, ears.texts = [SOUND, VoiceError("mic gone")], ["quit Calculator"]
+    chain["keys"] = ["", "yes"]
+    cli.main(["--voice"])
+    assert "Voice off, typing only: mic gone" in capsys.readouterr().out
+    assert [c.name for c in chain["ran"]] == ["close_app"]  # the typed yes still counts
 
 
 def test_mic_error_falls_back_to_typing(chain, ears, capsys):
