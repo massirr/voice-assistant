@@ -1,4 +1,5 @@
-"""Ears (#11): record from the mic until silence, then transcribe locally with Whisper. Only imported with --voice."""
+"""Ears (#11): record from the mic until silence, then transcribe locally with Whisper. Only imported with --voice.
+Wake word (#12): wait until openWakeWord hears e.g. "hey Jarvis", then the normal recording starts."""
 
 import os
 
@@ -11,8 +12,12 @@ NO_SPEECH = 5.0  # give up if nobody started talking by then
 CAP = 15.0  # hard stop
 CALIBRATE = 3  # first blocks (0.3 s) measure the room noise
 LANGUAGES = ("en", "nl")
+WAKE_FRAME = 1280  # 80 ms at 16 kHz: what openWakeWord expects
+WAKE_THRESHOLD = 0.5  # openWakeWord's own default
+WAKE_MUTE = 25  # frames (2 s) of pure zeros = mic access denied
 
 _model = None
+_wake = None
 
 
 class VoiceError(Exception):
@@ -84,3 +89,49 @@ def transcribe(audio):
         return " ".join(s.text.strip() for s in segments).strip()
     except Exception as e:
         raise VoiceError(f"transcription failed ({e})") from e
+
+
+def load_wake():
+    """Load the wake word model once (first run downloads ~1 MB files into the openwakeword package, outside the repo).
+    Returns the wake word's name."""
+    global _wake
+    word = os.environ.get("ASSISTANT_WAKE_WORD", "hey_jarvis")
+    if _wake is None:
+        try:
+            import openwakeword
+            from openwakeword.model import Model
+            from openwakeword.utils import download_models
+
+            if word not in openwakeword.MODELS:
+                raise ValueError(
+                    f"not a built-in model, pick one of {', '.join(openwakeword.MODELS)}"
+                )
+            download_models(model_names=[word])  # skips files that are already there
+            _wake = Model(wakeword_models=[word], inference_framework="onnx")
+        except Exception as e:
+            raise VoiceError(f"wake word {word!r} not available ({e})") from e
+    return word
+
+
+def wait_for_wake():
+    """Block until the wake word is heard. Frames only go to the wake model and are dropped: nothing is kept.
+    The mic stream is closed before returning, so record() can open it again."""
+    import sounddevice as sd
+
+    _wake.reset()  # forget the end of the last command
+    try:
+        with sd.InputStream(
+            samplerate=RATE, channels=1, dtype="int16", blocksize=WAKE_FRAME
+        ) as stream:
+            muted = 0
+            while True:
+                frame = stream.read(WAKE_FRAME)[0][:, 0]
+                muted = 0 if frame.any() else muted + 1
+                if muted >= WAKE_MUTE:
+                    raise VoiceError(
+                        "the microphone only gives silence: allow it in System Settings → Privacy & Security → Microphone"
+                    )
+                if max(_wake.predict(frame).values()) > WAKE_THRESHOLD:
+                    return
+    except (sd.PortAudioError, OSError) as e:
+        raise VoiceError(f"microphone not available ({e})") from e

@@ -38,6 +38,8 @@
 - **Voice (#11):** `python -m assistant --voice`: empty Enter → speak → Whisper (`small`, local, EN/NL) → same
   `handle()`. Also turns `--speak` on, and the confirm question is **answered by voice**: only "yes"/"ja"/"yeah"
   approves; silence or a mic error → typed. ~1.5 s to transcribe. Spec: [done/11-speech-to-text.md](specs/done/11-speech-to-text.md).
+- **Wake word (#12):** `python -m assistant --wake`: say "hey Jarvis", then the command (openWakeWord, local, no
+  key; `ASSISTANT_WAKE_WORD` = `hey_jarvis`/`alexa`/`hey_mycroft`). Ctrl-C stops. Spec: [done/12-wake-word.md](specs/done/12-wake-word.md).
 - **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
   closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
@@ -54,7 +56,8 @@
 Goal: every issue below merged by the end of the week, then a few days to understand it all before the paper.
 Ubald builds in this order, each on its own branch (spec already there); Koze reviews and merges.
 1. #11: Ubald does the voice check with his own voice; Koze reviews (criterion 6 changed: voice confirm) and merges.
-2. #12 wake word: PR open on top of #11 (openWakeWord, "hey Jarvis", no key). Koze: OK the switch from Porcupine.
+2. #12 wake word: PR open on top of #11 (openWakeWord, "hey Jarvis", no key). Ubald: voice check. Koze: OK the
+   switch from Porcupine, merge after #11.
 3. Then #13: paper outline + both of us able to explain the whole pipeline.
 
 Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.

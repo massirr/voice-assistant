@@ -8,36 +8,7 @@ import pytest
 
 import assistant
 from assistant import __main__ as cli
-from assistant import speak
 from assistant.brain import ToolCall
-
-
-class VoiceError(Exception):
-    pass
-
-
-@pytest.fixture
-def ears(monkeypatch):
-    """A fake assistant.voice: each record() pops an audio (or exception), each transcribe() pops a text.
-    `say` is faked too (--voice turns speech on): fake.spoken lists what would be said."""
-    fake = types.SimpleNamespace(
-        VoiceError=VoiceError, recordings=[], texts=[], spoken=[], load=lambda: None
-    )
-    monkeypatch.setattr(speak, "check", lambda: True)
-    monkeypatch.setattr(speak, "speak", lambda text, cut=True: fake.spoken.append(text) or True)
-
-    def record():
-        item = fake.recordings.pop(0)
-        if isinstance(item, BaseException):
-            raise item
-        return item
-
-    fake.record = record
-    fake.transcribe = lambda audio: fake.texts.pop(0)
-    monkeypatch.setitem(sys.modules, "assistant.voice", fake)
-    monkeypatch.setattr(assistant, "voice", fake, raising=False)
-    return fake
-
 
 SOUND = np.ones(10, dtype=np.float32)
 
@@ -121,7 +92,7 @@ def test_ctrl_c_or_crash_while_answering_never_runs(chain, ears, error):
 
 def test_mic_error_while_answering_falls_back_to_typing(chain, ears, capsys):
     chain["replies"]["quit Calculator"] = QUIT
-    ears.recordings, ears.texts = [SOUND, VoiceError("mic gone")], ["quit Calculator"]
+    ears.recordings, ears.texts = [SOUND, ears.VoiceError("mic gone")], ["quit Calculator"]
     chain["keys"] = ["", "yes"]
     cli.main(["--voice"])
     assert "Voice off, typing only: mic gone" in capsys.readouterr().out
@@ -130,7 +101,7 @@ def test_mic_error_while_answering_falls_back_to_typing(chain, ears, capsys):
 
 def test_mic_error_falls_back_to_typing(chain, ears, capsys):
     chain["replies"]["open Calculator"] = ToolCall("open_app", {"name": "Calculator"})
-    ears.recordings = [VoiceError("microphone not available")]
+    ears.recordings = [ears.VoiceError("microphone not available")]
     chain["keys"] = ["", "open Calculator"]
     cli.main(["--voice"])
     assert "Voice off, typing only: microphone not available" in capsys.readouterr().out
@@ -139,7 +110,7 @@ def test_mic_error_falls_back_to_typing(chain, ears, capsys):
 
 def test_model_load_failure_falls_back_to_typing(chain, ears, capsys):
     def broken():
-        raise VoiceError("Whisper model 'small' failed to load")
+        raise ears.VoiceError("Whisper model 'small' failed to load")
 
     ears.load = broken
     cli.main(["--voice"])
