@@ -1,7 +1,7 @@
 # Handover — current state
 
 2026-12-06 · #1, #2, #4, #6–#12 merged: the whole pipeline is on main (wake word → Whisper → brain → confirm →
-macOS → spoken result). Open: #13 (paper) and the own-voice checks for #11 and #12 (both merged before them).
+macOS → spoken result). Open: #13 (oral defense, 2026-12-11 10:10) and the own-voice checks for #11 and #12 (both merged before them).
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -40,8 +40,8 @@ macOS → spoken result). Open: #13 (paper) and the own-voice checks for #11 and
   approves; silence or a mic error → typed. ~1.5 s to transcribe. Spec: [done/11-speech-to-text.md](specs/done/11-speech-to-text.md).
 - **Wake word (#12):** `python -m assistant --wake`: say "hey Jarvis", then the command (openWakeWord, local, no
   key; `ASSISTANT_WAKE_WORD` = `hey_jarvis`/`alexa`/`hey_mycroft`). Ctrl-C stops. Spec: [done/12-wake-word.md](specs/done/12-wake-word.md).
-- **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
-  closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
+- **Not this term (Koze, 2026-12-02):** fine-tuning → future work (a defense answer): ADR 0002 deferred, #14–#16
+  closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) is a defense answer.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
   dependency: it has no wake word, no macOS/Windows executors, and a Rust extension is required for its security layer.
   Ideas worth borrowing, as they come up in the issues:
@@ -56,9 +56,12 @@ macOS → spoken result). Open: #13 (paper) and the own-voice checks for #11 and
 1. Test session (both, on Ubald's Mac): the own-voice "Manual check" in [done/11](specs/done/11-speech-to-text.md)
    and [done/12](specs/done/12-wake-word.md). "hey Jarvis" woke 1 of 2 times with a Mac voice through the speakers:
    if it often misses a real voice, the threshold (0.5) becomes an env var.
-2. Paper notes, both merged without a separate decision record: the spoken confirm (#11 criterion 6, accepted risk:
+2. Defense notes, both merged without a separate decision record: the spoken confirm (#11 criterion 6, accepted risk:
    noise or a bystander's "yes" approves) and Porcupine → openWakeWord (Picovoice ended its free tier on 2026-06-30).
-3. #13: paper outline + both of us able to explain the whole pipeline.
+3. #13: defense prep, no paper ([class-log](class-log.md)): both of us able to explain the whole pipeline and the three
+   exercises. Study page (one command step by step, which folder does what, Q&A, LoRA plan):
+   <https://claude.ai/artifact/7WrFAJF6hd5CuCFbSTN9Kh>. LoRA (ADR 0002) only as an optional, time-boxed try on
+   Ubald's Mac before 2026-12-10.
 
 Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.
 
