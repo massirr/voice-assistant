@@ -89,3 +89,6 @@ ASSISTANT_OLLAMA_HOST=http://100.101.102.103:11434 python -m assistant
 - `curl` hangs → is Tailscale on (both Macs)? Was Ollama reopened after `setenv`? Ollama fails to start → Tailscale
   was off when it started: turn Tailscale on, reopen Ollama.
 - The first `close_app` asks for Automation permission on Koze's Mac too.
+- Also fine from Koze's Mac: `--speak` (macOS `say`, no model) and `python -m eval.reliability` with the same
+  `ASSISTANT_OLLAMA_HOST` to try it (only the brain runs, on Ubald's Mac; the latency then includes Tailscale, so the
+  numbers in ADR 0003 stay Ubald's). Not `--voice` or `--wake`: Whisper and the wake word would run on Koze's Mac.
