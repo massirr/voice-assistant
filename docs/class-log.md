@@ -1,7 +1,11 @@
 # What we did in class before this project
 
-Course: Artificial Intelligence (YP0827/YP0865), Elke Boonen. Grade: 20% weekly exercises, 80% take-home AI
+Course: Artificial Intelligence (YP0827/YP0865), Elke Boonen. Syllabus: 20% weekly exercises, 80% take-home AI
 project + paper + oral defense. Source: `AI course.pdf` and the git history of the class repos.
+
+**This term the exam is different (Canvas):** no paper. A 10-minute oral defense on **2026-12-11 at 10:10**
+(group "Voice assistant") on four topics: Summary prompt (16 Oct), PEP8 code transformation and Unit Testing
+(23 Oct), and the Final project. The three exercises are written up in `finstruct/docs/01`–`03`.
 
 | Date | Repo | What | Useful here |
 |---|---|---|---|
@@ -11,4 +15,4 @@ project + paper + oral defense. Source: `AI course.pdf` and the git history of t
 
 Course lessons (from the slides): randomness, social media buzz prediction, news feed ranking, minimax,
 recommendations (Spotify, Netflix, YouTube/GA), ad targeting, search, image recognition, text generation, ethics.
-The paper should link our assistant to the relevant ones (text generation, ethics of autonomous actions).
+The defense may still touch text generation and the ethics of autonomous actions; our answers are in #13.

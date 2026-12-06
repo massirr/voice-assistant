@@ -14,7 +14,7 @@ We split by **role and by machine**. Koze's laptop (8 GB) can't run local models
 
 | Role | Who | Does |
 |---|---|---|
-| Spec + review + merge | Koze | writes every spec, reviews and merges every PR, paper (#13) |
+| Spec + review + merge | Koze | writes every spec, reviews and merges every PR, defense prep (#13) |
 | Build + run | Ubald | builds every issue, runs everything that loads a model (Ollama, Whisper, fine-tuning, reliability tests) |
 | Contract | both | `assistant/tools.json` (both approve) |
 
