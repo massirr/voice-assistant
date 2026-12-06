@@ -1,6 +1,10 @@
 # 0002 — Try one fine-tuning run (LoRA on a small model) next to prompting
 
-Status: proposed · 2026-11-11 · becomes accepted when both of us agree and the open questions below are answered
+Status: deferred · 2026-12-02 · not done this term (proposed 2026-11-11)
+
+> **Deferred (Koze, 2026-12-02).** With one week left we finish voice (#11, #4, #12) and the reliability test (#8)
+> first. #14–#16 are closed as not planned; this record stays as the plan for future work and goes into the paper's
+> "future work" section. The #8 test set is the baseline a later run would be measured against.
 
 ## Context
 - The course is about understanding how the technology works. So far the brain only uses prompting
