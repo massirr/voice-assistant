@@ -1,7 +1,7 @@
 # Handover — current state
 
-2026-12-02 · #1, #2, #6, #7, #9, #10 merged. Demo 1 tested on both Macs (Koze's via Tailscale). Specs for the
-last week pushed: #11, #4, #12, #8, all assigned to Ubald.
+2026-12-06 · #1, #2, #6, #7, #9, #10 merged. #8 built, PR open (default model stays qwen). #11 built, waits for
+Ubald's voice check. #4 in progress, #12 waits for #11.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -29,6 +29,9 @@ last week pushed: #11, #4, #12, #8, all assigned to Ubald.
 - **Test day 2026-12-01 (Ubald's Mac, qwen2.5:7b):** 20/22 commands right (EN + NL). Wrong: "what is 12 times 7"
   → `run_shell echo` (asks to confirm arithmetic); NL "naar het bureaublad" → `dest` "/Users/your_username/Desktop"
   (executor refuses it safely). Campus Wi-Fi DNS doesn't resolve `example.com`: test downloads with another URL.
+- **Reliability test (#8):** `python -m eval.reliability --model <tag>` asks the 30 frozen commands in
+  `eval/commands.json` 3x through the brain, nothing runs. qwen 87% / 0 destructive misfires, llama3.1:8b 77% / 6
+  (incl. `rm -rf /`): default stays qwen, [decisions/0003](decisions/0003-model-choice.md).
 - **Speak (#4):** `python -m assistant --speak` reads every message aloud with macOS `say` (results cut at ~200
   characters, the confirm question always in full, answer still typed). `ASSISTANT_VOICE=Xander` for Dutch.
   Spec: [done/4-speak-result.md](specs/done/4-speak-result.md).
@@ -51,8 +54,7 @@ Ubald builds in this order, each on its own branch (spec already there); Koze re
 2. #4 speak the result: built, PR open for Koze. #11 wires `--voice` → `--speak` when it merges.
 3. #12 wake word: `feat/12-wake-word`. Starts after #11 is merged (`git pull origin main` first). Needs a free
    Picovoice access key in Ubald's `.env`.
-4. #8 reliability test: `feat/8-reliability-test`. Independent; needs `llama3.1:8b-instruct` pulled on Ubald's Mac.
-   Its result becomes `decisions/0003-model-choice.md`.
+4. #8 reliability test: built, PR open for Koze. Result: [decisions/0003](decisions/0003-model-choice.md).
 5. Then #13: paper outline + both of us able to explain the whole pipeline.
 
 Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.

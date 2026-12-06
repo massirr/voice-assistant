@@ -49,7 +49,7 @@ the app runs it on macOS → the result is spoken back. Exam deliverable: projec
 | The tool contract | `assistant/tools.json` |
 
 ## Stack and commands
-- Python 3.11+, Ollama (`qwen2.5:7b-instruct` default, `llama3.1:8b-instruct` to compare), pytest.
+- Python 3.11+, Ollama (`qwen2.5:7b-instruct` default, `llama3.1:8b` to compare, see `docs/decisions/0003-model-choice.md`), pytest.
 - Setup: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
 - Test: `pytest`
 - Style (PEP 8, enforced in CI): a Claude Code hook ruff-formats every `.py` file Claude edits. Hand edits: format
