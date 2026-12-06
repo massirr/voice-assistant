@@ -8,6 +8,7 @@ import pytest
 
 import assistant
 from assistant import __main__ as cli
+from assistant import speak
 from assistant.brain import ToolCall
 
 
@@ -17,8 +18,13 @@ class VoiceError(Exception):
 
 @pytest.fixture
 def ears(monkeypatch):
-    """A fake assistant.voice: each record() pops an audio (or exception), each transcribe() pops a text."""
-    fake = types.SimpleNamespace(VoiceError=VoiceError, recordings=[], texts=[], load=lambda: None)
+    """A fake assistant.voice: each record() pops an audio (or exception), each transcribe() pops a text.
+    `say` is faked too (--voice turns speech on): fake.spoken lists what would be said."""
+    fake = types.SimpleNamespace(
+        VoiceError=VoiceError, recordings=[], texts=[], spoken=[], load=lambda: None
+    )
+    monkeypatch.setattr(speak, "check", lambda: True)
+    monkeypatch.setattr(speak, "speak", lambda text, cut=True: fake.spoken.append(text) or True)
 
     def record():
         item = fake.recordings.pop(0)
@@ -44,6 +50,7 @@ def test_transcript_goes_through_handle_and_is_logged(chain, ears, capsys):
     assert "Heard: open Calculator" in capsys.readouterr().out
     assert [c.name for c in chain["ran"]] == ["open_app"]
     assert chain["logged"]()[0]["transcript"] == "open Calculator"
+    assert ears.spoken == ["did open_app"]  # #4 criterion 7: --voice implies --speak
 
 
 @pytest.mark.parametrize("audio, text", [(None, None), (SOUND, "  ")])

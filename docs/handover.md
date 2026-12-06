@@ -1,6 +1,7 @@
 # Handover — current state
 
-2026-12-01 · #1, #2, #6, #7, #9 merged. #10 built (demo 1 works end to end on Ubald's Mac), PR open for Koze.
+2026-12-06 · #1, #2, #6, #7, #9, #10 merged. #8 built, PR open (default model stays qwen). #11 built, waits for
+Ubald's voice check. #4 in progress, #12 waits for #11.
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -28,8 +29,14 @@
 - **Test day 2026-12-01 (Ubald's Mac, qwen2.5:7b):** 20/22 commands right (EN + NL). Wrong: "what is 12 times 7"
   → `run_shell echo` (asks to confirm arithmetic); NL "naar het bureaublad" → `dest` "/Users/your_username/Desktop"
   (executor refuses it safely). Campus Wi-Fi DNS doesn't resolve `example.com`: test downloads with another URL.
-- Fine-tuning experiment proposed: [decisions/0002](decisions/0002-fine-tuning-small-model.md), issues #14 (dataset),
-  #15 (train + Ollama import), #16 (before/after). It comes after #6 and #8, and is time-boxed and optional.
+- **Reliability test (#8):** `python -m eval.reliability --model <tag>` asks the 30 frozen commands in
+  `eval/commands.json` 3x through the brain, nothing runs. qwen 87% / 0 destructive misfires, llama3.1:8b 77% / 6
+  (incl. `rm -rf /`): default stays qwen, [decisions/0003](decisions/0003-model-choice.md).
+- **Speak (#4):** `python -m assistant --speak` reads every message aloud with macOS `say` (results cut at ~200
+  characters, the confirm question always in full, answer still typed). `ASSISTANT_VOICE=Xander` for Dutch.
+  Spec: [done/4-speak-result.md](specs/done/4-speak-result.md).
+- **Not this term (Koze, 2026-12-02):** fine-tuning → future work in the paper: ADR 0002 deferred, #14–#16
+  closed as not planned; #5 → no app shell in v1, the permission list (Microphone, Automation) goes in the paper.
 - Reviewed [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (a general local-AI framework, Apache-2.0). Not a
   dependency: it has no wake word, no macOS/Windows executors, and a Rust extension is required for its security layer.
   Ideas worth borrowing, as they come up in the issues:
@@ -40,15 +47,20 @@
   - #8: structure the test like ToolCall-15: tool choice, argument precision, multi-step, restraint/refusal, error recovery.
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
-## Next steps
-1. Koze: review + merge the #10 PR. No new specs until the first test session.
-2. First test session (both, on Ubald's Mac): see below.
-3. After that, discuss the open questions in [decisions/0002](decisions/0002-fine-tuning-small-model.md). Which
-   machine trains is answered there (Ubald's M-series Mac, `mlx-lm`, 1.5–3B base). Still open: base model,
-   English/Dutch, and the time-box for #15. Then #14 → #15 → #16, after #6 and #8.
+## Next steps (this week)
+Goal: every issue below merged by the end of the week, then a few days to understand it all before the paper.
+Ubald builds in this order, each on its own branch (spec already there); Koze reviews and merges.
+1. #11 speech-to-text, push-to-talk: `feat/11-speech-to-text` → [spec](specs/11-speech-to-text.md) (on that branch)
+2. #4 speak the result: built, PR open for Koze. #11 wires `--voice` → `--speak` when it merges.
+3. #12 wake word: `feat/12-wake-word`. Starts after #11 is merged (`git pull origin main` first). Needs a free
+   Picovoice access key in Ubald's `.env`.
+4. #8 reliability test: built, PR open for Koze. Result: [decisions/0003](decisions/0003-model-choice.md).
+5. Then #13: paper outline + both of us able to explain the whole pipeline.
 
-## First test session (demo 1)
-Ready when #10 is merged and CI is green. Steps 1, 2 and the model half of 5 done on 2026-12-01 (above).
+Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.
+
+## First test session (demo 1): done 2026-12-02
+All steps passed on both Macs (apps opened, web search worked, Tailscale OK). Kept as the re-test recipe.
 1. On Ubald's Mac: `git switch main && git pull && source .venv/bin/activate && pip install -r requirements.txt && pytest`
    → all passed. Ollama app running (menu bar), `ollama list` shows `qwen2.5:7b-instruct`.
 2. Executor alone: the "Manual check" in `docs/specs/done/9-macos-executor.md`. The first `close_app` makes macOS
@@ -58,6 +70,6 @@ Ready when #10 is merged and CI is green. Steps 1, 2 and the model half of 5 don
 4. Same chain from Koze's Mac, the model still on Ubald's, via Tailscale node sharing: `docs/setup.md` → step 6
    (first time: install + share, ~10 min). Repeat step 3 there.
 5. Try ~10 of our own commands, mixed safe and destructive, in English and Dutch. Write down every wrong tool or
-   wrong argument: that's the start of #8 (reliability test) and of the fine-tuning dataset (#14).
+   wrong argument: that's the start of #8 (reliability test).
 6. Sync (10 min): what worked, what broke → new issues or spec changes; who specs/builds next: #4 speak,
    #11 speech-to-text, #8 reliability.
