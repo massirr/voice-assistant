@@ -10,10 +10,10 @@ the app runs it on macOS → the result is spoken back. Exam deliverable: projec
    and the *other* person must approve it. Never change it inside an unrelated PR.
 2. **Destructive tools (`"destructive": true`) always ask for confirmation** before running. No flag, env var or
    "it's only a test" skips this. A small local model *will* pick the wrong tool sometimes.
-3. No secrets (API keys, Porcupine access key) in code or commits: environment variables / `.env` (git-ignored).
+3. No secrets (API keys, tokens) in code or commits: environment variables / `.env` (git-ignored).
 4. Never commit audio recordings, model files (`*.gguf`, `*.bin`, `*.onnx`, `*.ppn`), `.venv/`, `._*`, `.DS_Store`.
 5. Never push to `main` directly, never force-push `main`.
-6. **No model runs on Koze's machine** (8 GB RAM). Ollama, Whisper, fine-tuning, reliability runs: Ubald's machine
+6. **No model runs on Koze's machine** (8 GB RAM). Ollama, Whisper, the wake word (`--voice`, `--wake`), fine-tuning, reliability runs: Ubald's machine
    (32 GB) only. Never suggest `ollama pull/run` or installing a model to Koze. Tests mock Ollama, so `pytest` and
    CI run anywhere without a model.
 

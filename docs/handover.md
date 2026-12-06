@@ -1,7 +1,7 @@
 # Handover — current state
 
-2026-12-06 · #1, #2, #4, #6, #7, #8, #9, #10 merged. #11 PR open (voice check with Ubald's own voice still to do).
-#12 built on top of #11 with openWakeWord (Picovoice gives keys to companies only), PR waits for #11.
+2026-12-06 · #1, #2, #4, #6–#12 merged: the whole pipeline is on main (wake word → Whisper → brain → confirm →
+macOS → spoken result). Open: #13 (paper) and the own-voice checks for #11 and #12 (both merged before them).
 
 ## State
 - Spec flow, CI (pytest), labels and the [project board](https://github.com/users/massirr/projects/5) are in place.
@@ -52,13 +52,13 @@
   - #8: structure the test like ToolCall-15: tool choice, argument precision, multi-step, restraint/refusal, error recovery.
   - Do not copy its "remember my decision" approvals: our destructive tools always ask.
 
-## Next steps (this week)
-Goal: every issue below merged by the end of the week, then a few days to understand it all before the paper.
-Ubald builds in this order, each on its own branch (spec already there); Koze reviews and merges.
-1. #11: Ubald does the voice check with his own voice; Koze reviews (criterion 6 changed: voice confirm) and merges.
-2. #12 wake word: PR open on top of #11 (openWakeWord, "hey Jarvis", no key). Ubald: voice check. Koze: OK the
-   switch from Porcupine, merge after #11.
-3. Then #13: paper outline + both of us able to explain the whole pipeline.
+## Next steps
+1. Test session (both, on Ubald's Mac): the own-voice "Manual check" in [done/11](specs/done/11-speech-to-text.md)
+   and [done/12](specs/done/12-wake-word.md). "hey Jarvis" woke 1 of 2 times with a Mac voice through the speakers:
+   if it often misses a real voice, the threshold (0.5) becomes an env var.
+2. Paper notes, both merged without a separate decision record: the spoken confirm (#11 criterion 6, accepted risk:
+   noise or a bystander's "yes" approves) and Porcupine → openWakeWord (Picovoice ended its free tier on 2026-06-30).
+3. #13: paper outline + both of us able to explain the whole pipeline.
 
 Voice (#11, #12) runs on Ubald's Mac only; Koze's Mac stays a typed client (rule 6). `say` (#4) works on both.
 
